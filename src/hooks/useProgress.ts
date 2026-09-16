@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { clearProgress, loadProgress, saveProgress, type ProgressState, type StarCount } from '../lib/storage'
+import { clearProgress, loadProgress, saveProgress, type ProgressState, type RaceDifficulty, type StarCount } from '../lib/storage'
 import { recordAnswer as recordAnswerInFacts } from '../lib/mastery'
 
 export function useProgress() {
@@ -53,6 +53,36 @@ export function useProgress() {
     [update],
   )
 
+  const setBingoBest = useCallback(
+    (key: string, seconds: number) => {
+      update((prev) => ({
+        ...prev,
+        bingoBestTime: {
+          ...prev.bingoBestTime,
+          [key]: prev.bingoBestTime[key] !== undefined ? Math.min(prev.bingoBestTime[key], seconds) : seconds,
+        },
+      }))
+    },
+    [update],
+  )
+
+  const setTrueFalseBest = useCallback(
+    (score: number) => {
+      update((prev) => ({ ...prev, trueFalseBest: Math.max(score, prev.trueFalseBest) }))
+    },
+    [update],
+  )
+
+  const addRaceWin = useCallback(
+    (difficulty: RaceDifficulty) => {
+      update((prev) => ({
+        ...prev,
+        raceWins: { ...prev.raceWins, [difficulty]: (prev.raceWins[difficulty] ?? 0) + 1 },
+      }))
+    },
+    [update],
+  )
+
   const setChildName = useCallback(
     (name: string) => {
       update((prev) => ({ ...prev, childName: name }))
@@ -77,6 +107,9 @@ export function useProgress() {
     setTableStars,
     setTimeAttackBest,
     setMemoryBest,
+    setBingoBest,
+    setTrueFalseBest,
+    addRaceWin,
     setChildName,
     setSoundOn,
     resetProgress,

@@ -5,9 +5,14 @@ Aplicación web para aprender las tablas de multiplicar (1 a 10) jugando. Funcio
 ## Modos de juego
 
 - **Practicar tablas**: elige una tabla y responde 10 preguntas para ganar hasta 3 estrellas.
+- **Número escondido**: se ve el resultado y un factor, hay que adivinar el que falta.
+- **Repaso inteligente**: la app se fija en qué multiplicaciones cuestan más y las repasa con más frecuencia.
+- **¿Verdad o mentira?**: se muestra una multiplicación con su resultado y hay que decidir si es correcto, a contrarreloj y con racha.
 - **Contrarreloj**: el máximo de aciertos posible en 60 segundos, con récord personal.
 - **Parejas**: encuentra cada multiplicación con su resultado en un juego de memoria.
-- **Repaso inteligente**: la app se fija en qué multiplicaciones cuestan más y las repasa con más frecuencia.
+- **Bingo de tablas**: aparece una multiplicación y hay que tocar su resultado en el cartón hasta completarlo.
+- **Carrera contra Numi**: cada acierto avanza al jugador; Numi avanza sola a un ritmo fijo según la dificultad elegida.
+- **Duelo a dos**: pantalla partida para jugar dos personas a la vez, cada una en su mitad; gana quien acierte antes.
 
 El progreso (estrellas, récords y qué multiplicaciones cuestan más) se guarda en el propio dispositivo, no hace falta cuenta ni conexión.
 

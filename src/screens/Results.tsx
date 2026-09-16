@@ -13,6 +13,8 @@ interface ResultsProps {
   /** Texto alternativo a "X de Y correctas", para modos como el contrarreloj. */
   scoreLabel?: string
   isNewRecord?: boolean
+  /** Fuerza el confeti aunque no haya 3 estrellas ni récord (p. ej. ganar una carrera o un duelo). */
+  celebrate?: boolean
   onPlayAgain: () => void
   onExit: () => void
   playAgainLabel?: string
@@ -26,12 +28,13 @@ export function Results({
   totalCount,
   scoreLabel,
   isNewRecord,
+  celebrate: forceCelebrate,
   onPlayAgain,
   onExit,
   playAgainLabel = 'Jugar otra vez',
   exitLabel = 'Volver al inicio',
 }: ResultsProps) {
-  const celebrate = stars === 3 || Boolean(isNewRecord)
+  const celebrate = stars === 3 || Boolean(isNewRecord) || Boolean(forceCelebrate)
 
   useEffect(() => {
     if (!celebrate) return

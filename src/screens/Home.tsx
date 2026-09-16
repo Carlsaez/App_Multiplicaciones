@@ -11,6 +11,8 @@ interface HomeProps {
   onSetName: (name: string) => void
 }
 
+const MAX_TABLE_STARS = 30
+
 export function Home({ progress, onNavigate, onSetName }: HomeProps) {
   const [nameInput, setNameInput] = useState('')
 
@@ -46,6 +48,7 @@ export function Home({ progress, onNavigate, onSetName }: HomeProps) {
   }
 
   const totalStars = Object.values(progress.tableStars).reduce<number>((sum, s) => sum + s, 0)
+  const raceWinsTotal = Object.values(progress.raceWins).reduce<number>((sum, w) => sum + w, 0)
 
   return (
     <div className="screen home-screen">
@@ -56,28 +59,65 @@ export function Home({ progress, onNavigate, onSetName }: HomeProps) {
       <Mascot mood="happy" message={`¡Hola, ${progress.childName}!`} />
 
       <div className="home-stats">
-        <ProgressBar value={totalStars / 30} label={`${totalStars} de 30 estrellas`} />
+        <ProgressBar value={totalStars / MAX_TABLE_STARS} label={`${totalStars} de ${MAX_TABLE_STARS} estrellas de las tablas`} />
         {progress.timeAttackBest > 0 && <p className="home-record">🏆 Récord contrarreloj: {progress.timeAttackBest} aciertos</p>}
+        {progress.trueFalseBest > 0 && <p className="home-record">🏆 Récord verdad o mentira: {progress.trueFalseBest} aciertos</p>}
+        {raceWinsTotal > 0 && <p className="home-record">🏁 Carreras ganadas a Numi: {raceWinsTotal}</p>}
       </div>
 
-      <div className="mode-grid">
-        <button className="mode-card mode-card--practice" onClick={() => onNavigate({ name: 'practice-picker' })}>
-          <span className="mode-card__icon">📚</span>
-          <span className="mode-card__title">Practicar tablas</span>
-        </button>
-        <button className="mode-card mode-card--time" onClick={() => onNavigate({ name: 'time-attack' })}>
-          <span className="mode-card__icon">⏱️</span>
-          <span className="mode-card__title">Contrarreloj</span>
-        </button>
-        <button className="mode-card mode-card--memory" onClick={() => onNavigate({ name: 'memory-picker' })}>
-          <span className="mode-card__icon">🃏</span>
-          <span className="mode-card__title">Parejas</span>
-        </button>
-        <button className="mode-card mode-card--review" onClick={() => onNavigate({ name: 'smart-review' })}>
-          <span className="mode-card__icon">🎯</span>
-          <span className="mode-card__title">Repaso inteligente</span>
-        </button>
-      </div>
+      <section className="mode-section">
+        <h2 className="mode-section__title">Aprende</h2>
+        <div className="mode-grid">
+          <button className="mode-card mode-card--practice" onClick={() => onNavigate({ name: 'practice-picker' })}>
+            <span className="mode-card__icon">📚</span>
+            <span className="mode-card__title">Practicar tablas</span>
+          </button>
+          <button className="mode-card mode-card--hidden" onClick={() => onNavigate({ name: 'hidden-picker' })}>
+            <span className="mode-card__icon">🔍</span>
+            <span className="mode-card__title">Número escondido</span>
+          </button>
+          <button className="mode-card mode-card--review" onClick={() => onNavigate({ name: 'smart-review' })}>
+            <span className="mode-card__icon">🎯</span>
+            <span className="mode-card__title">Repaso inteligente</span>
+          </button>
+          <button className="mode-card mode-card--tf" onClick={() => onNavigate({ name: 'true-false' })}>
+            <span className="mode-card__icon">✅</span>
+            <span className="mode-card__title">¿Verdad o mentira?</span>
+          </button>
+        </div>
+      </section>
+
+      <section className="mode-section">
+        <h2 className="mode-section__title">Juega</h2>
+        <div className="mode-grid">
+          <button className="mode-card mode-card--time" onClick={() => onNavigate({ name: 'time-attack' })}>
+            <span className="mode-card__icon">⏱️</span>
+            <span className="mode-card__title">Contrarreloj</span>
+          </button>
+          <button className="mode-card mode-card--memory" onClick={() => onNavigate({ name: 'memory-picker' })}>
+            <span className="mode-card__icon">🃏</span>
+            <span className="mode-card__title">Parejas</span>
+          </button>
+          <button className="mode-card mode-card--bingo" onClick={() => onNavigate({ name: 'bingo-picker' })}>
+            <span className="mode-card__icon">🎱</span>
+            <span className="mode-card__title">Bingo</span>
+          </button>
+          <button className="mode-card mode-card--race" onClick={() => onNavigate({ name: 'race' })}>
+            <span className="mode-card__icon">🏁</span>
+            <span className="mode-card__title">Carrera contra Numi</span>
+          </button>
+        </div>
+      </section>
+
+      <section className="mode-section">
+        <h2 className="mode-section__title">Con un amigo</h2>
+        <div className="mode-grid">
+          <button className="mode-card mode-card--duel mode-card--wide" onClick={() => onNavigate({ name: 'duel' })}>
+            <span className="mode-card__icon">⚔️</span>
+            <span className="mode-card__title">Duelo a dos</span>
+          </button>
+        </div>
+      </section>
     </div>
   )
 }

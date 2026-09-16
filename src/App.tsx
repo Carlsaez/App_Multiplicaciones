@@ -6,6 +6,11 @@ import { Practice } from './screens/Practice'
 import { TimeAttack } from './screens/TimeAttack'
 import { Memory } from './screens/Memory'
 import { SmartReview } from './screens/SmartReview'
+import { Bingo } from './screens/Bingo'
+import { TrueFalse } from './screens/TrueFalse'
+import { Race } from './screens/Race'
+import { HiddenNumber } from './screens/HiddenNumber'
+import { Duel } from './screens/Duel'
 import { Settings } from './screens/Settings'
 
 export type Screen =
@@ -17,10 +22,29 @@ export type Screen =
   | { name: 'memory-picker' }
   | { name: 'memory'; table: number | 'mix' }
   | { name: 'smart-review' }
+  | { name: 'bingo-picker' }
+  | { name: 'bingo'; table: number | 'mix' }
+  | { name: 'true-false' }
+  | { name: 'race' }
+  | { name: 'hidden-picker' }
+  | { name: 'hidden'; table: number | 'mix' }
+  | { name: 'duel' }
 
 function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
-  const { progress, recordAnswer, setTableStars, setTimeAttackBest, setMemoryBest, setChildName, setSoundOn, resetProgress } = useProgress()
+  const {
+    progress,
+    recordAnswer,
+    setTableStars,
+    setTimeAttackBest,
+    setMemoryBest,
+    setBingoBest,
+    setTrueFalseBest,
+    addRaceWin,
+    setChildName,
+    setSoundOn,
+    resetProgress,
+  } = useProgress()
 
   const goHome = () => setScreen({ name: 'home' })
 
@@ -90,6 +114,66 @@ function App() {
       {screen.name === 'smart-review' && (
         <SmartReview progress={progress} soundOn={progress.soundOn} onRecordAnswer={recordAnswer} onExit={goHome} />
       )}
+
+      {screen.name === 'bingo-picker' && (
+        <TablePicker
+          title="Elige una tabla"
+          subtitle="¿Con qué tabla jugamos al bingo?"
+          tableStars={progress.tableStars}
+          allowMix
+          onPick={(table) => setScreen({ name: 'bingo', table })}
+          onBack={goHome}
+        />
+      )}
+
+      {screen.name === 'bingo' && (
+        <Bingo
+          key={String(screen.table)}
+          table={screen.table}
+          soundOn={progress.soundOn}
+          bestTimes={progress.bingoBestTime}
+          onRecordAnswer={recordAnswer}
+          onFinish={setBingoBest}
+          onExit={goHome}
+        />
+      )}
+
+      {screen.name === 'true-false' && (
+        <TrueFalse
+          progress={progress}
+          soundOn={progress.soundOn}
+          onRecordAnswer={recordAnswer}
+          onFinish={setTrueFalseBest}
+          onExit={goHome}
+        />
+      )}
+
+      {screen.name === 'race' && (
+        <Race progress={progress} soundOn={progress.soundOn} onRecordAnswer={recordAnswer} onWin={addRaceWin} onExit={goHome} />
+      )}
+
+      {screen.name === 'hidden-picker' && (
+        <TablePicker
+          title="Elige una tabla"
+          subtitle="Adivina el número que falta"
+          tableStars={progress.tableStars}
+          allowMix
+          onPick={(table) => setScreen({ name: 'hidden', table })}
+          onBack={goHome}
+        />
+      )}
+
+      {screen.name === 'hidden' && (
+        <HiddenNumber
+          key={String(screen.table)}
+          table={screen.table}
+          soundOn={progress.soundOn}
+          onRecordAnswer={recordAnswer}
+          onExit={goHome}
+        />
+      )}
+
+      {screen.name === 'duel' && <Duel progress={progress} soundOn={progress.soundOn} onExit={goHome} />}
     </div>
   )
 }

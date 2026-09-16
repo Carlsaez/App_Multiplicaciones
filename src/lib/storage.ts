@@ -2,6 +2,8 @@ import type { FactsMap } from './mastery'
 
 export type StarCount = 0 | 1 | 2 | 3
 
+export type RaceDifficulty = 'easy' | 'normal' | 'hard'
+
 export interface ProgressState {
   version: 1
   childName: string | null
@@ -10,6 +12,12 @@ export interface ProgressState {
   timeAttackBest: number
   facts: FactsMap
   memoryBestMoves: Record<string, number>
+  /** Segundos del mejor cartón completado, por clave `${table}-${size}`. */
+  bingoBestTime: Record<string, number>
+  /** Máximo de aciertos conseguidos en una ronda de ¿Verdad o mentira? */
+  trueFalseBest: number
+  /** Carreras ganadas a Numi, por dificultad. */
+  raceWins: Record<RaceDifficulty, number>
 }
 
 const STORAGE_KEY = 'tablas-magicas:progress:v1'
@@ -23,6 +31,9 @@ function defaultProgress(): ProgressState {
     timeAttackBest: 0,
     facts: {},
     memoryBestMoves: {},
+    bingoBestTime: {},
+    trueFalseBest: 0,
+    raceWins: { easy: 0, normal: 0, hard: 0 },
   }
 }
 

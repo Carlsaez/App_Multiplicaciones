@@ -5,6 +5,7 @@ import { AnswerChoices } from '../components/AnswerChoices'
 import { Results } from './Results'
 import { generateTablePracticeQuestions, type Question } from '../lib/questions'
 import { playCorrect, playIfEnabled, playWrong } from '../lib/sound'
+import { starsForWrongCount } from '../lib/scoring'
 import type { StarCount } from '../lib/storage'
 
 interface PracticeProps {
@@ -71,12 +72,6 @@ function practiceReducer(state: PracticeState, action: PracticeAction): Practice
   }
 }
 
-function starsFor(wrongCount: number): StarCount {
-  if (wrongCount === 0) return 3
-  if (wrongCount <= 2) return 2
-  return 1
-}
-
 export function Practice({ table, soundOn, onRecordAnswer, onFinish, onExit }: PracticeProps) {
   const [state, dispatch] = useReducer(practiceReducer, table, initState)
   const [mascotMood, setMascotMood] = useState<MascotMood>('happy')
@@ -101,7 +96,7 @@ export function Practice({ table, soundOn, onRecordAnswer, onFinish, onExit }: P
   useEffect(() => {
     if (state.status === 'finished' && !reportedRef.current) {
       reportedRef.current = true
-      onFinish(starsFor(state.wrongCount))
+      onFinish(starsForWrongCount(state.wrongCount))
     }
   }, [state.status, state.wrongCount, onFinish])
 
@@ -115,7 +110,7 @@ export function Practice({ table, soundOn, onRecordAnswer, onFinish, onExit }: P
     return (
       <Results
         title={`¡Tabla del ${table} completada!`}
-        stars={starsFor(state.wrongCount)}
+        stars={starsForWrongCount(state.wrongCount)}
         correctCount={state.correctCount}
         totalCount={state.correctCount + state.wrongCount}
         onPlayAgain={handlePlayAgain}

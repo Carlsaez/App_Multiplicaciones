@@ -3,6 +3,7 @@ import { Keypad } from '../components/Keypad'
 import { Results } from './Results'
 import { generateRandomQuestion, type Question } from '../lib/questions'
 import { playCorrect, playIfEnabled, playTimeUp, playWrong } from '../lib/sound'
+import { eligibleTables } from '../lib/scoring'
 import { useTimer } from '../hooks/useTimer'
 import type { ProgressState } from '../lib/storage'
 
@@ -15,20 +16,14 @@ interface TimeAttackProps {
 }
 
 const DURATION = 60
-const ALL_TABLES = Array.from({ length: 10 }, (_, i) => i + 1)
 
 export function TimeAttack({ progress, soundOn, onRecordAnswer, onFinish, onExit }: TimeAttackProps) {
   // Por defecto solo pregunta de tablas ya empezadas, para no frustrar con
   // tablas que la niña todavía no ha practicado. Si no hay ninguna, usa todas.
-  const eligibleTables = useMemo(() => {
-    const withStars = Object.entries(progress.tableStars)
-      .filter(([, stars]) => stars > 0)
-      .map(([table]) => Number(table))
-    return withStars.length > 0 ? withStars : ALL_TABLES
-  }, [progress.tableStars])
+  const tables = useMemo(() => eligibleTables(progress.tableStars), [progress.tableStars])
 
   const [status, setStatus] = useState<'playing' | 'finished'>('playing')
-  const [question, setQuestion] = useState<Question>(() => generateRandomQuestion(eligibleTables))
+  const [question, setQuestion] = useState<Question>(() => generateRandomQuestion(tables))
   const [input, setInput] = useState('')
   const [score, setScore] = useState(0)
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null)
@@ -56,7 +51,7 @@ export function TimeAttack({ progress, soundOn, onRecordAnswer, onFinish, onExit
     setInput('')
     setTimeout(() => {
       setFeedback(null)
-      setQuestion(generateRandomQuestion(eligibleTables))
+      setQuestion(generateRandomQuestion(tables))
     }, 400)
   }
 
@@ -73,7 +68,7 @@ export function TimeAttack({ progress, soundOn, onRecordAnswer, onFinish, onExit
     setScore(0)
     setInput('')
     setFeedback(null)
-    setQuestion(generateRandomQuestion(eligibleTables))
+    setQuestion(generateRandomQuestion(tables))
     setStatus('playing')
   }
 
