@@ -1,0 +1,112 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Keypad } from '../components/Keypad'
+import { Results } from './Results'
+import { generateRandomQuestion, type Question } from '../lib/questions'
+import { playCorrect, playIfEnabled, playTimeUp, playWrong } from '../lib/sound'
+import { useTimer } from '../hooks/useTimer'
+import type { ProgressState } from '../lib/storage'
+
+interface TimeAttackProps {
+  progress: ProgressState
+  soundOn: boolean
+  onRecordAnswer: (a: number, b: number, correct: boolean) => void
+  onFinish: (score: number) => void
+  onExit: () => void
+}
+
+const DURATION = 60
+const ALL_TABLES = Array.from({ length: 10 }, (_, i) => i + 1)
+
+export function TimeAttack({ progress, soundOn, onRecordAnswer, onFinish, onExit }: TimeAttackProps) {
+  // Por defecto solo pregunta de tablas ya empezadas, para no frustrar con
+  // tablas que la niña todavía no ha practicado. Si no hay ninguna, usa todas.
+  const eligibleTables = useMemo(() => {
+    const withStars = Object.entries(progress.tableStars)
+      .filter(([, stars]) => stars > 0)
+      .map(([table]) => Number(table))
+    return withStars.length > 0 ? withStars : ALL_TABLES
+  }, [progress.tableStars])
+
+  const [status, setStatus] = useState<'playing' | 'finished'>('playing')
+  const [question, setQuestion] = useState<Question>(() => generateRandomQuestion(eligibleTables))
+  const [input, setInput] = useState('')
+  const [score, setScore] = useState(0)
+  const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null)
+  const reportedRef = useRef(false)
+
+  const handleExpire = useCallback(() => setStatus('finished'), [])
+  const remaining = useTimer(DURATION, handleExpire, status === 'playing')
+
+  useEffect(() => {
+    if (status === 'finished' && !reportedRef.current) {
+      reportedRef.current = true
+      onFinish(score)
+      playIfEnabled(soundOn, playTimeUp)
+    }
+  }, [status, score, onFinish, soundOn])
+
+  const submitValue = (raw: string) => {
+    if (raw.length === 0 || status !== 'playing') return
+    const value = Number(raw)
+    const correct = value === question.a * question.b
+    onRecordAnswer(question.a, question.b, correct)
+    playIfEnabled(soundOn, correct ? playCorrect : playWrong)
+    setFeedback(correct ? 'correct' : 'wrong')
+    if (correct) setScore((s) => s + 1)
+    setInput('')
+    setTimeout(() => {
+      setFeedback(null)
+      setQuestion(generateRandomQuestion(eligibleTables))
+    }, 400)
+  }
+
+  const handleKeypadChange = (next: string) => {
+    setInput(next)
+    const expectedLength = String(question.a * question.b).length
+    if (next.length >= expectedLength) {
+      setTimeout(() => submitValue(next), 150)
+    }
+  }
+
+  const restart = () => {
+    reportedRef.current = false
+    setScore(0)
+    setInput('')
+    setFeedback(null)
+    setQuestion(generateRandomQuestion(eligibleTables))
+    setStatus('playing')
+  }
+
+  if (status === 'finished') {
+    const isNewRecord = score > 0 && score > progress.timeAttackBest
+    return (
+      <Results
+        title="¡Tiempo!"
+        correctCount={score}
+        totalCount={score}
+        scoreLabel={`¡${score} ${score === 1 ? 'acierto' : 'aciertos'} en 60 segundos!`}
+        isNewRecord={isNewRecord}
+        onPlayAgain={restart}
+        onExit={onExit}
+      />
+    )
+  }
+
+  return (
+    <div className="screen time-attack-screen">
+      <button className="icon-button back-button" onClick={onExit} aria-label="Salir">
+        ←
+      </button>
+      <div className="time-attack-header">
+        <span className={`time-attack-timer${remaining <= 10 ? ' time-attack-timer--urgent' : ''}`}>⏱️ {remaining}s</span>
+        <span className="time-attack-score">⭐ {score}</span>
+      </div>
+      <div className={`question-display${feedback ? ` question-display--${feedback}` : ''}`}>
+        <span>{question.display[0]}</span>
+        <span className="question-display__times">×</span>
+        <span>{question.display[1]}</span>
+      </div>
+      <Keypad value={input} onChange={handleKeypadChange} onSubmit={() => submitValue(input)} maxLength={3} />
+    </div>
+  )
+}
