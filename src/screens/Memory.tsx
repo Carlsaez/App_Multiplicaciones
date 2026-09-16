@@ -45,6 +45,27 @@ export function Memory({ table, soundOn, bestMoves, onFinish, onExit }: MemoryPr
   const [moves, setMoves] = useState(0)
   const [busy, setBusy] = useState(false)
   const reportedRef = useRef(false)
+  const gridRef = useRef<HTMLDivElement>(null)
+  const [gridHeight, setGridHeight] = useState<number | null>(null)
+
+  useEffect(() => {
+    const el = gridRef.current
+    if (!el) return
+
+    const updateHeight = () => {
+      const top = el.getBoundingClientRect().top
+      const available = window.innerHeight - top - 16
+      setGridHeight(Math.max(available, 220))
+    }
+
+    updateHeight()
+    window.addEventListener('resize', updateHeight)
+    window.addEventListener('orientationchange', updateHeight)
+    return () => {
+      window.removeEventListener('resize', updateHeight)
+      window.removeEventListener('orientationchange', updateHeight)
+    }
+  }, [pairCount])
 
   const boardKey = buildBoardKey(table, pairCount)
   const totalPairs = cards.length / 2
@@ -126,7 +147,7 @@ export function Memory({ table, soundOn, bestMoves, onFinish, onExit }: MemoryPr
       <div className="memory-header">
         <span>🔁 Intentos: {moves}</span>
       </div>
-      <div className={`memory-grid memory-grid--${pairCount}`}>
+      <div ref={gridRef} className={`memory-grid memory-grid--${pairCount}`} style={gridHeight ? { height: gridHeight } : undefined}>
         {cards.map((card) => {
           const isFlipped = flipped.includes(card.id) || solved.has(card.pairId)
           const classNames = ['memory-card', isFlipped ? 'memory-card--flipped' : '', solved.has(card.pairId) ? 'memory-card--solved' : '']
