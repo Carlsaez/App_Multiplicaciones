@@ -1,6 +1,5 @@
+import { TABLES } from './tables'
 import type { StarCount } from './storage'
-
-const ALL_TABLES = Array.from({ length: 10 }, (_, i) => i + 1)
 
 /** Regla de Practicar: sin fallos, 3 estrellas; hasta 2 fallos, 2; más, 1. */
 export function starsForWrongCount(wrongCount: number): StarCount {
@@ -27,7 +26,7 @@ export function starsForRatio(correct: number, total: number): StarCount {
  */
 export function eligibleTables(tableStars: Record<number, StarCount>): number[] {
   const withStars = Object.entries(tableStars)
-    .filter(([, stars]) => stars > 0)
+    .filter(([table, stars]) => TABLES.includes(Number(table)) && stars > 0)
     .map(([table]) => Number(table))
-  return withStars.length > 0 ? withStars : ALL_TABLES
+  return withStars.length > 0 ? withStars : TABLES
 }

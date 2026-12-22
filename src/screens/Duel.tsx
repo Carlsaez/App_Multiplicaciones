@@ -1,3 +1,4 @@
+import { Coach } from '../components/Coach'
 import { RoundContext } from '../hooks/round'
 import { useContext, useEffect, useMemo, useReducer, useState, type Dispatch } from 'react'
 import { Mascot } from '../components/Mascot'
@@ -38,8 +39,8 @@ export function Duel({ progress, soundOn, onExit }: DuelProps) {
         <Mascot mood="excited" message="¡Un reto a dos!" />
         <h1 className="screen-title">Duelo a dos</h1>
         <p className="screen-subtitle">
-          Poneos uno enfrente del otro, cada uno mirando su mitad de la pantalla. Gana el primero en llegar a{' '}
-          {DUEL_TARGET_POINTS} puntos, o quien vaya ganando cuando se acaben las {DUEL_MAX_ROUNDS} preguntas.
+          Poneos uno enfrente del otro, cada uno mirando su mitad de la pantalla. Gana el primero en llegar a {DUEL_TARGET_POINTS}{' '}
+          puntos, o quien vaya ganando cuando se acaben las {DUEL_MAX_ROUNDS} preguntas.
         </p>
         <BigButton onClick={() => setStarted(true)}>¡Empezar duelo!</BigButton>
       </div>
@@ -58,14 +59,25 @@ interface DuelGameProps {
 function DuelGame({ tables, soundOn, onExit }: DuelGameProps) {
   const [state, dispatch] = useReducer(duelReducer, tables, initDuel)
 
+  const [miss, setMiss] = useState<number | null>(null)
+  const advance = () => {
+    setMiss(null)
+    dispatch({ type: 'next' })
+  }
+  const answer: Dispatch<DuelAction> = (action) => {
+    if (action.type === 'answer' && action.value !== state.question.a * state.question.b) setMiss(action.value)
+    dispatch(action)
+  }
+
   // Al cerrarse una ronda (alguien acierta, o fallan los dos), una pausa
   // breve para que se vea el resultado antes de pasar a la siguiente.
   useEffect(() => {
     if (state.status !== 'round-over') return
     if (state.roundWinner !== null) playIfEnabled(soundOn, playStar)
+    if (miss !== null) return
     const id = setTimeout(() => dispatch({ type: 'next' }), 1400)
     return () => clearTimeout(id)
-  }, [state.status, state.roundWinner, soundOn])
+  }, [state.status, state.roundWinner, soundOn, miss])
 
   // Cada jugador bloqueado por fallar se desbloquea solo a los 3 segundos.
   useEffect(() => {
@@ -99,7 +111,10 @@ function DuelGame({ tables, soundOn, onExit }: DuelGameProps) {
 
   return (
     <div className="screen duel-screen">
-      <DuelHalf player={1} state={state} dispatch={dispatch} soundOn={soundOn} className="duel-half--top" />
+      {state.status === 'round-over' && miss !== null && (
+        <Coach a={state.question.display[0]} b={state.question.display[1]} choice={miss} onDone={advance} />
+      )}
+      <DuelHalf player={1} state={state} dispatch={answer} soundOn={soundOn} className="duel-half--top" />
       <div className="duel-divider">
         <div className="duel-divider__info">
           <span className="duel-score">
@@ -113,7 +128,7 @@ function DuelGame({ tables, soundOn, onExit }: DuelGameProps) {
           ✕
         </button>
       </div>
-      <DuelHalf player={0} state={state} dispatch={dispatch} soundOn={soundOn} className="duel-half--bottom" />
+      <DuelHalf player={0} state={state} dispatch={answer} soundOn={soundOn} className="duel-half--bottom" />
     </div>
   )
 }

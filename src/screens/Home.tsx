@@ -1,3 +1,4 @@
+import { totalStars } from '../lib/tables'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -23,7 +24,7 @@ interface Props {
 }
 
 export function Header({ progress, page, onNavigate }: Props & { page: Screen['name'] }) {
-  const stars = Object.values(progress.tableStars).reduce<number>((sum, s) => sum + s, 0)
+  const stars = totalStars(progress.tableStars)
   return (
     <header className="topbar">
       <div className="wide">
@@ -72,7 +73,10 @@ const filters = [
   ['En pareja', UsersRound],
 ] as const
 const games: [Game, Screen, number, string, string, string][] = [
-  ['practice', { name: 'practice-picker' }, 1, 'Elige una tabla del 1 al 10', '#c4b4ff', '#7651ed'],
+  ['practice', { name: 'practice-picker' }, 1, 'Elige una tabla del 2 al 10', '#c4b4ff', '#7651ed'],
+  ['dragons', { name: 'challenge-picker', kind: 'dragons' }, 2, 'Haz que se abra el huevo', '#a3e6ff', '#077fc6'],
+  ['garden', { name: 'garden', table: 'mix' }, 1, 'Planta un jardín de flores', '#a6f1d0', '#008e71'],
+  ['pixels', { name: 'challenge-picker', kind: 'pixels' }, 1, 'Pinta el dibujo secreto', '#ffccdf', '#d84f89'],
   ['balloons', { name: 'challenge-picker', kind: 'balloons' }, 2, 'Pincha el globo correcto', '#a2e3ff', '#1685d8'],
   ['memory', { name: 'memory-picker' }, 1, 'Une operación y resultado', '#ffcedf', '#e9508b'],
   ['time-attack', { name: 'time-attack' }, 2, '¡Tienes 60 segundos!', '#ffe090', '#eb8808'],
@@ -137,7 +141,7 @@ export function Home({ progress, onNavigate }: Props) {
             <button className="game" key={id} onClick={() => onNavigate(screen)}>
               <div className="scene" style={{ backgroundColor: bg }}>
                 <img src={`/art/${id}.svg`} alt="" />
-                {['balloons', 'treasure', 'sequence'].includes(id) && <span className="new">Nuevo</span>}
+                {['dragons', 'garden', 'pixels'].includes(id) && <span className="new">Nuevo</span>}
               </div>
               <div className="game-copy">
                 <div>

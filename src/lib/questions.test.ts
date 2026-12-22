@@ -35,10 +35,10 @@ describe('generateChoices', () => {
 })
 
 describe('generateTablePracticeQuestions', () => {
-  it('covers every multiplier from 1 to 10 exactly once', () => {
+  it('covers every multiplier from 2 to 10 exactly once', () => {
     const questions = generateTablePracticeQuestions(7)
     const multipliers = questions.map((q) => q.b).sort((x, y) => x - y)
-    expect(multipliers).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    expect(multipliers).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10])
   })
 
   it('always fixes the table as one of the two factors and includes the answer among the choices', () => {
@@ -60,16 +60,16 @@ describe('generateMemoryPairs', () => {
   })
 
   it('returns exactly `count` pairs for a single table', () => {
-    const pairs = generateMemoryPairs(6, 10)
-    expect(pairs).toHaveLength(10)
+    const pairs = generateMemoryPairs(6, 9)
+    expect(pairs).toHaveLength(9)
     expect(pairs.every((p) => p.a === 6)).toBe(true)
-    expect(new Set(pairs.map((p) => p.product)).size).toBe(10)
+    expect(new Set(pairs.map((p) => p.product)).size).toBe(9)
   })
 })
 
 describe('generateBingoBoard', () => {
   it('returns size*size cells with every product distinct, for every table', () => {
-    for (let table = 1; table <= 10; table++) {
+    for (let table = 2; table <= 10; table++) {
       const board = generateBingoBoard(table, 3)
       expect(board).toHaveLength(9)
       expect(new Set(board.map((c) => c.product)).size).toBe(9)
@@ -136,8 +136,8 @@ describe('generateTrueFalseRound', () => {
 
 describe('generateHiddenFactorQuestions', () => {
   it('returns `count` questions whose product matches a*b', () => {
-    const questions = generateHiddenFactorQuestions(7, 10)
-    expect(questions).toHaveLength(10)
+    const questions = generateHiddenFactorQuestions(7, 9)
+    expect(questions).toHaveLength(9)
     for (const q of questions) {
       expect(q.product).toBe(q.a * q.b)
       expect(['a', 'b']).toContain(q.hidden)

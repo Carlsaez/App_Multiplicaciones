@@ -1,3 +1,4 @@
+import { Coach } from '../components/Coach'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Mascot, type MascotMood } from '../components/Mascot'
 import { ProgressBar } from '../components/ProgressBar'
@@ -86,6 +87,7 @@ export function Practice({ table, soundOn, onRecordAnswer, onFinish, onExit }: P
     playIfEnabled(soundOn, isCorrect ? playCorrect : playWrong)
     setMascotMood(isCorrect ? 'excited' : 'sad')
 
+    if (!isCorrect) return
     const id = setTimeout(() => dispatch({ type: 'advance' }), 1400)
     return () => clearTimeout(id)
     // Solo queremos reaccionar cuando cambia el estado a "answered", no en
@@ -126,6 +128,14 @@ export function Practice({ table, soundOn, onRecordAnswer, onFinish, onExit }: P
       </button>
       <ProgressBar value={state.currentIndex / state.queue.length} label={`${state.currentIndex + 1} / ${state.queue.length}`} />
       <Mascot mood={mascotMood} />
+      {state.status === 'answered' && state.selected !== current.a * current.b && (
+        <Coach
+          a={current.display[0]}
+          b={current.display[1]}
+          choice={state.selected!}
+          onDone={() => dispatch({ type: 'advance' })}
+        />
+      )}
       <div className="question-display">
         <span>{current.display[0]}</span>
         <span className="question-display__times">×</span>

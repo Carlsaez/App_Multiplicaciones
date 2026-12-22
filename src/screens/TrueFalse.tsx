@@ -1,3 +1,4 @@
+import { Coach } from '../components/Coach'
 import { useEffect, useRef, useState } from 'react'
 import { Mascot, type MascotMood } from '../components/Mascot'
 import { ProgressBar } from '../components/ProgressBar'
@@ -35,7 +36,7 @@ export function TrueFalse({ progress, soundOn, onRecordAnswer, onFinish, onExit 
   const reportedRef = useRef(false)
 
   const handleExpire = () => setStatus('finished')
-  const remaining = useTimer(DURATION, handleExpire, status === 'playing')
+  const remaining = useTimer(DURATION, handleExpire, status === 'playing', feedback === 'wrong')
 
   const totalAnswered = correctCount + wrongCount
 
@@ -74,18 +75,15 @@ export function TrueFalse({ progress, soundOn, onRecordAnswer, onFinish, onExit 
   }
 
   useEffect(() => {
-    if (!feedback || status !== 'playing') return
-    const id = setTimeout(
-      () => {
-        setFeedback(null)
-        if (index + 1 >= round.length) {
-          setStatus('finished')
-        } else {
-          setIndex((i) => i + 1)
-        }
-      },
-      feedback === 'wrong' ? 1400 : 700,
-    )
+    if (feedback !== 'correct' || status !== 'playing') return
+    const id = setTimeout(() => {
+      setFeedback(null)
+      if (index + 1 >= round.length) {
+        setStatus('finished')
+      } else {
+        setIndex((i) => i + 1)
+      }
+    }, 700)
     return () => clearTimeout(id)
   }, [feedback, status, index, round.length])
 
@@ -138,7 +136,24 @@ export function TrueFalse({ progress, soundOn, onRecordAnswer, onFinish, onExit 
         <span className="question-display__times">=</span>
         <span>{current.shown}</span>
       </div>
-      {feedback && !current.isTrue && <p role="status">La solución es {current.a} × {current.b} = {current.a * current.b}</p>}
+      {feedback && !current.isTrue && (
+        <p role="status">
+          La solución es {current.a} × {current.b} = {current.a * current.b}
+        </p>
+      )}
+      {feedback === 'wrong' && (
+        <Coach
+          a={current.display[0]}
+          b={current.display[1]}
+          message={current.isTrue ? `La igualdad sí es cierta. Comprueba cómo llegamos a ${current.shown}.` : undefined}
+          choice={current.shown}
+          onDone={() => {
+            setFeedback(null)
+            if (index + 1 >= round.length) setStatus('finished')
+            else setIndex((i) => i + 1)
+          }}
+        />
+      )}
       <div className="tf-buttons">
         <button type="button" className="tf-button tf-button--true" onClick={() => answer(true)} disabled={feedback !== null}>
           ✓ Verdad

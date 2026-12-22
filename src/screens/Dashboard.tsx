@@ -1,3 +1,5 @@
+import { Collection } from '../components/Collection'
+import { TABLES, FACT_COUNT, totalStars } from '../lib/tables'
 import { useState } from 'react'
 import { ArrowRight, CalendarCheck, CheckCircle2, Crosshair, Gamepad2, Star, Trophy } from 'lucide-react'
 import { sessionKey } from '../lib/sessions'
@@ -151,11 +153,23 @@ export function Dashboard({ progress, onNavigate, synced }: Props & { synced: bo
 
       <section className="panel learning">
         <h2>¿Qué ha cambiado al primer intento?</h2>
+        {data.firstAttempts.total > 0 && (
+          <p>
+            En este periodo acertó a la primera{' '}
+            <strong>
+              {data.firstAttempts.correct} de {data.firstAttempts.total} operaciones distintas
+            </strong>{' '}
+            de las tablas del 2 al 10.
+          </p>
+        )}
         {common ? (
           <>
             <p>
-              Los dos periodos tienen <strong>{common} de las 55 operaciones en común</strong>. Comparamos solo la primera
-              respuesta a cada una en ambos periodos, sin reintentos.
+              Los dos periodos tienen{' '}
+              <strong>
+                {common} de las {FACT_COUNT} operaciones en común
+              </strong>
+              . Comparamos solo la primera respuesta a cada una en ambos periodos, sin reintentos.
             </p>
             <div className="details">
               <span className="complete">{gained.length} de fallo a acierto</span>
@@ -246,7 +260,8 @@ export function Dashboard({ progress, onNavigate, synced }: Props & { synced: bo
       <section className="panel">
         <h2>Precisión por tabla</h2>
         <p>
-          Cada operación cuenta en las dos tablas que la forman y una sola vez en el total. La cobertura indica cuántas de las 10
+          Cada operación cuenta en las dos tablas que la forman y una sola vez en el total. La cobertura indica cuántas de las{' '}
+          {TABLES.length}
           multiplicaciones se han trabajado.
         </p>
         <div className="table-report">
@@ -257,22 +272,24 @@ export function Dashboard({ progress, onNavigate, synced }: Props & { synced: bo
                 <span style={{ width: (t.accuracy ?? 0) + '%' }} />
               </div>
               <strong>{percent(t.accuracy)}</strong>
-              <small>{t.total ? `${t.correct}/${t.total} aciertos · Cobertura ${t.coverage}/10` : 'Sin practicar'}</small>
+              <small>
+                {t.total ? `${t.correct}/${t.total} aciertos · Cobertura ${t.coverage}/${TABLES.length}` : 'Sin practicar'}
+              </small>
             </div>
           ))}
         </div>
       </section>
       <History recent={data.sessions} history={progress.history} key={days} />
       <p className="notes">
-        Cada respuesta cuenta, incluidos los reintentos. Parejas y Duelo solo cuentan como partidas. La comparación de precisión
-        puede variar según la dificultad, el juego y el número de respuestas.
+        Cada respuesta de juego cuenta, incluidos los reintentos. Las sumas de las pistas no puntúan. Parejas y Duelo solo cuentan
+        como partidas. La comparación de precisión puede variar según la dificultad, el juego y el número de respuestas.
       </p>
     </main>
   )
 }
 
 export function Achievements({ progress, onNavigate }: Props) {
-  const stars = Object.values(progress.tableStars).reduce<number>((sum, s) => sum + s, 0)
+  const stars = totalStars(progress.tableStars)
   const wins = Object.values(progress.raceWins).reduce((sum, s) => sum + s, 0)
   const facts = Object.values(progress.facts)
   const correct = facts.reduce((n, f) => n + f.correct, 0)
@@ -289,9 +306,12 @@ export function Achievements({ progress, onNavigate }: Props) {
       </div>
       <div className="metrics">
         {[
-          [stars + ' / 30', 'Estrellas'],
+          [stars + ' / ' + TABLES.length * 3, 'Estrellas'],
           [correct, 'Aciertos totales'],
-          [facts.length + ' / 55', 'Operaciones distintas'],
+          [
+            Object.keys(progress.facts).filter((key) => !key.startsWith('1x')).length + ' / ' + FACT_COUNT,
+            'Operaciones distintas',
+          ],
           [wins, 'Carreras ganadas'],
         ].map(([n, label]) => (
           <div className="panel" key={label}>
@@ -301,19 +321,20 @@ export function Achievements({ progress, onNavigate }: Props) {
           </div>
         ))}
       </div>
+      <Collection history={progress.history} />
       <section className="panel">
         <h2>Mis tablas</h2>
         <div className="awards">
-          {Array.from({ length: 10 }, (_, i) => (
-            <button key={i} onClick={() => onNavigate({ name: 'practice', table: i + 1 })}>
-              <strong>{i + 1}</strong>
-              <span aria-label={`${progress.tableStars[i + 1] ?? 0} estrellas`}>
+          {TABLES.map((table) => (
+            <button key={table} onClick={() => onNavigate({ name: 'practice', table })}>
+              <strong>{table}</strong>
+              <span aria-label={`${progress.tableStars[table] ?? 0} estrellas`}>
                 {[1, 2, 3].map((n) => (
                   <Star
                     key={n}
                     size={22}
                     fill="currentColor"
-                    color={n <= (progress.tableStars[i + 1] ?? 0) ? '#ffb819' : '#dbd8ee'}
+                    color={n <= (progress.tableStars[table] ?? 0) ? '#ffb819' : '#dbd8ee'}
                   />
                 ))}
               </span>

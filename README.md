@@ -1,12 +1,15 @@
 # Tablas Mágicas 🪄
 
-Aplicación web para aprender las tablas de multiplicar (1 a 10) jugando. Funciona en el móvil, en el iPad y en el ordenador, y se puede instalar como una app aunque es una web (PWA), incluso sin conexión a internet.
+Aplicación web para aprender las tablas de multiplicar (2 a 10) jugando. Funciona en el móvil, en el iPad y en el ordenador, y se puede instalar como una app aunque es una web (PWA), incluso sin conexión a internet.
 
 La pantalla de inicio permite filtrar los juegos por tipo y continuar el reto diario de 10 aciertos individuales. El nombre es opcional y se puede cambiar en Ajustes. En **Mi progreso** se ven las estrellas de cada tabla, los récords y las operaciones distintas trabajadas.
 
 ## Modos de juego
 
-- **Practicar tablas**: elige una tabla y responde 10 preguntas para ganar hasta 3 estrellas.
+- **Practicar tablas**: elige una tabla y responde 9 preguntas para ganar hasta 3 estrellas.
+- **Dragones bebé** permite abrir un huevo al elegir cinco bayas con múltiplos de la tabla indicada.
+- **Jardín encantado** propone plantar un número de flores en filas iguales. Se acepta cualquier rectángulo con los dos lados entre 2 y 10.
+- **Píxeles mágicos** revela un color del dibujo secreto con cada acierto.
 - **Número escondido**: se ve el resultado y un factor, hay que adivinar el que falta.
 - **Repaso inteligente**: la app se fija en qué multiplicaciones cuestan más y las repasa con más frecuencia.
 - **¿Verdad o mentira?**: se muestra una multiplicación con su resultado y hay que decidir si es correcto, a contrarreloj y con racha.
@@ -19,6 +22,10 @@ La pantalla de inicio permite filtrar los juegos por tipo y continuar el reto di
 - **Salta de número** propone completar una serie de múltiplos de la tabla elegida.
 - **Duelo a dos**: pantalla partida para jugar dos personas a la vez, cada una en su mitad; gana quien acierte antes.
 
+Cada aventura completada desbloquea un premio hasta reunir cinco dragones, cinco macetas y cinco dibujos en **Mi progreso**. El álbum se calcula a partir de las aventuras terminadas en este dispositivo.
+
+Tras un error, Numi muestra dos bloques de puntos y propone sumar sus cantidades o contar filas para encontrar un factor. El tiempo de lectura se descuenta en los juegos con reloj. En Parejas se ofrecen pistas en el tablero y en Duelo se espera al final de la ronda. Las sumas de ayuda quedan fuera del historial. Los reintentos en el juego sí cuentan como respuestas.
+
 El progreso (estrellas, récords y qué multiplicaciones cuestan más) se guarda en el propio dispositivo, no hace falta cuenta ni conexión.
 
 ## Panel familiar
@@ -26,8 +33,8 @@ El progreso (estrellas, récords y qué multiplicaciones cuestan más) se guarda
 En **Familia** se puede elegir hoy, los últimos 7 días o los últimos 30 días. Cada intervalo incluye el día en curso según el calendario local. Se compara con los mismos días inmediatamente anteriores.
 
 - Una partida empieza al responder y termina al llegar a los resultados. Se conservan también las partidas a medias. En Parejas se registra cada par de cartas levantado y en Duelo las respuestas de ambos jugadores. Estos dos juegos aparecen en el historial y el recuento de partidas, pero se excluyen del reto y las métricas de práctica individual.
-- La precisión divide aciertos entre respuestas, incluidos los reintentos. Para estudiar la evolución se compara además el primer intento en cada operación que se repita en ambos periodos. La dificultad y el tipo de juego pueden influir en los resultados.
-- Por ejemplo, 3 × 7 y 7 × 3 representan la misma operación entre las 55 distintas, y aportan cobertura a las tablas del 3 y del 7. Las respuestas se cuentan una sola vez en el total general.
+- La precisión divide aciertos entre respuestas, incluidos los reintentos. El panel también indica cuántas operaciones distintas acertó a la primera. Para estudiar la evolución se compara además el primer intento en cada operación que se repita en ambos periodos. La dificultad y el tipo de juego pueden influir en los resultados.
+- Por ejemplo, 3 × 7 y 7 × 3 representan la misma operación entre las 45 distintas, y aportan cobertura a las tablas del 3 y del 7. Las respuestas se cuentan una sola vez en el total general. Las partidas anteriores con el factor 1 se conservan en el historial y los totales, pero se excluyen del repaso, del análisis al primer intento y de las tablas activas.
 - En el historial se puede desplegar cada partida, consultar errores y acceder a las partidas más antiguas con **Ver todo el historial**.
 
 ### Sincronizar el iPad con el móvil

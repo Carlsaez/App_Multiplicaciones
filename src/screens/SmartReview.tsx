@@ -1,3 +1,4 @@
+import { Coach } from '../components/Coach'
 import { useMemo, useState } from 'react'
 import { Mascot, type MascotMood } from '../components/Mascot'
 import { ProgressBar } from '../components/ProgressBar'
@@ -60,14 +61,16 @@ export function SmartReview({ daily, progress, soundOn, onRecordAnswer, onExit }
     if (correct) setCorrectCount((c) => c + 1)
     else setWrongCount((w) => w + 1)
 
-    setTimeout(() => {
-      if (index + 1 >= questions.length) {
-        setPhase('results')
-      } else {
-        setIndex((i) => i + 1)
-        setSelected(null)
-      }
-    }, 1400)
+    if (correct) setTimeout(advance, 900)
+  }
+
+  const advance = () => {
+    if (index + 1 >= questions.length) {
+      setPhase('results')
+    } else {
+      setIndex((i) => i + 1)
+      setSelected(null)
+    }
   }
 
   if (phase === 'intro') {
@@ -127,6 +130,9 @@ export function SmartReview({ daily, progress, soundOn, onRecordAnswer, onExit }
         <span className="question-display__times">×</span>
         <span>{current.display[1]}</span>
       </div>
+      {selected !== null && selected !== current.a * current.b && (
+        <Coach a={current.display[0]} b={current.display[1]} choice={selected} onDone={advance} />
+      )}
       <AnswerChoices
         choices={current.choices}
         onSelect={handleSelect}

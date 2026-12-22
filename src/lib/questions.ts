@@ -1,3 +1,4 @@
+import { TABLES } from './tables'
 import { getFactStats, pickWeighted, weightFor, type FactsMap } from './mastery'
 
 export interface Question {
@@ -68,17 +69,19 @@ function makeQuestion(a: number, b: number): Question {
   return { a, b, display, choices: generateChoices(a, b) }
 }
 
-/** Las 10 preguntas de una tabla (n×1 .. n×10), barajadas. */
-export function generateTablePracticeQuestions(table: number, count = 10): Question[] {
-  const multipliers = shuffle(Array.from({ length: 10 }, (_, i) => i + 1)).slice(0, count)
+/** Las 9 preguntas de una tabla (n×2 .. n×10), barajadas. */
+export function generateTablePracticeQuestions(table: number, count = TABLES.length): Question[] {
+  if (!TABLES.includes(table)) throw new RangeError('Tabla no disponible')
+  const multipliers = shuffle(TABLES).slice(0, count)
   return multipliers.map((m) => makeQuestion(table, m))
 }
 
 /** Una pregunta al azar, limitada a las tablas indicadas (para el contrarreloj). */
 export function generateRandomQuestion(tables: readonly number[]): Question {
-  const pool = tables.length > 0 ? tables : Array.from({ length: 10 }, (_, i) => i + 1)
+  const allowed = tables.filter((n) => TABLES.includes(n))
+  const pool = allowed.length ? allowed : TABLES
   const table = pool[Math.floor(Math.random() * pool.length)]
-  const m = Math.floor(Math.random() * 10) + 1
+  const m = TABLES[Math.floor(Math.random() * TABLES.length)]
   return makeQuestion(table, m)
 }
 
@@ -86,24 +89,25 @@ export function generateRandomQuestion(tables: readonly number[]): Question {
 export function generateSmartReviewQuestions(facts: FactsMap, count = 10): Question[] {
   const now = Date.now()
   const allFacts: Array<{ a: number; b: number }> = []
-  for (let a = 1; a <= 10; a++) {
-    for (let b = 1; b <= 10; b++) allFacts.push({ a, b })
+  for (const a of TABLES) {
+    for (const b of TABLES) if (a <= b) allFacts.push({ a, b })
   }
   const weights = allFacts.map((f) => weightFor(getFactStats(facts, f.a, f.b), now))
   const picked = pickWeighted(allFacts, weights, count)
   return picked.map((f) => makeQuestion(f.a, f.b))
 }
 
-/** Todas las combinaciones a×b de una tabla, o de la mezcla de las 10 tablas. */
+/** Todas las combinaciones a×b de una tabla, o de la mezcla de las 9 tablas. */
 function factsPool(table: number | 'mix'): Array<{ a: number; b: number }> {
   if (table === 'mix') {
     const pool: Array<{ a: number; b: number }> = []
-    for (let a = 1; a <= 10; a++) {
-      for (let b = 1; b <= 10; b++) pool.push({ a, b })
+    for (const a of TABLES) {
+      for (const b of TABLES) pool.push({ a, b })
     }
     return pool
   }
-  return Array.from({ length: 10 }, (_, i) => ({ a: table, b: i + 1 }))
+  if (!TABLES.includes(table)) throw new RangeError('Tabla no disponible')
+  return TABLES.map((b) => ({ a: table, b }))
 }
 
 /**
@@ -111,7 +115,7 @@ function factsPool(table: number | 'mix'): Array<{ a: number; b: number }> {
  * distintos entre sí. Común a Parejas y Bingo: en ambos juegos cada resultado
  * debe señalar una única multiplicación posible.
  */
-function pickDistinctProductFacts(table: number | 'mix', count: number): Array<{ a: number; b: number; product: number }> {
+export function pickDistinctProductFacts(table: number | 'mix', count: number): Array<{ a: number; b: number; product: number }> {
   const usedProducts = new Set<number>()
   const chosen: Array<{ a: number; b: number; product: number }> = []
 
@@ -152,9 +156,9 @@ export interface BingoCell {
 }
 
 /**
- * Cartón de bingo. Una tabla sola solo tiene 10 productos distintos posibles
- * (n×1 .. n×10), así que con una tabla el cartón es 3×3 (9 celdas) y, con la
- * mezcla de las 10 tablas, 4×4 (16 celdas): siempre hay suficientes productos
+ * Cartón de bingo. Una tabla sola solo tiene 9 productos distintos posibles
+ * (n×2 .. n×10), así que con una tabla el cartón es 3×3 (9 celdas) y, con la
+ * mezcla de las 9 tablas, 4×4 (16 celdas): siempre hay suficientes productos
  * distintos y el cartón es siempre completable.
  */
 export function generateBingoBoard(table: number | 'mix', size: BingoSize): BingoCell[] {
@@ -205,12 +209,13 @@ export interface TrueFalseStatement {
  * distractores plausibles que usan las opciones múltiples.
  */
 export function generateTrueFalseRound(tables: readonly number[], count = 20): TrueFalseStatement[] {
-  const pool = tables.length > 0 ? tables : Array.from({ length: 10 }, (_, i) => i + 1)
+  const allowed = tables.filter((n) => TABLES.includes(n))
+  const pool = allowed.length ? allowed : TABLES
   const halfTrue = Math.floor(count / 2)
 
   const statements: TrueFalseStatement[] = Array.from({ length: count }, (_, i) => {
     const a = pool[Math.floor(Math.random() * pool.length)]
-    const b = Math.floor(Math.random() * 10) + 1
+    const b = TABLES[Math.floor(Math.random() * TABLES.length)]
     const product = a * b
     const isTrue = i < halfTrue
     const display: [number, number] = Math.random() < 0.5 ? [a, b] : [b, a]
@@ -256,7 +261,7 @@ export function generateHiddenFactorQuestions(table: number | 'mix', count = 10)
 /**
  * Si el niño ya no puede estar escribiendo un número válido más largo, se
  * envía la respuesta sin esperar a que pulse el botón de comprobar. El factor
- * está siempre entre 1 y 10, y "1" es el único dígito que podría ser el
+ * está siempre entre 2 y 10, y "1" es el único dígito que podría ser el
  * principio de otra respuesta válida ("10"), así que con "1" hay que esperar
  * un segundo dígito o el botón ✓.
  */

@@ -1,6 +1,10 @@
+import { TABLES, playable } from './tables.js'
 import { factKey } from './mastery.js'
 
 export const gameNames = {
+  dragons: 'Dragones bebé',
+  garden: 'Jardín encantado',
+  pixels: 'Píxeles mágicos',
   practice: 'Practicar tablas',
   balloons: 'Explota globos',
   memory: 'Parejas',
@@ -73,6 +77,7 @@ export function summarize(attempts: Attempt[]) {
 function firstByFact(attempts: Attempt[]) {
   const first = new Map<string, Attempt>()
   for (const attempt of attempts) {
+    if (!playable(attempt)) continue
     const key = factKey(attempt.a, attempt.b)
     const seen = first.get(key)
     if (!seen || attempt.at < seen.at) first.set(key, attempt)
@@ -129,9 +134,8 @@ export function report(history: Session[], days: number, now = new Date()) {
   }
 
   const daily = dates.map((date) => ({ date, ...summarize(byDay.get(date)!) }))
-  const tables = Array.from({ length: 10 }, (_, i) => {
-    const table = i + 1
-    const items = attempts.filter((item) => item.a === table || item.b === table)
+  const tables = TABLES.map((table) => {
+    const items = attempts.filter((item) => playable(item) && (item.a === table || item.b === table))
     const coverage = new Set(items.map((item) => factKey(item.a, item.b))).size
     return { table, coverage, ...summarize(items) }
   })
@@ -140,12 +144,13 @@ export function report(history: Session[], days: number, now = new Date()) {
       const [a, b] = key.split('x').map(Number)
       return { a, b, ...summarize(items) }
     })
-    .filter((f) => f.correct < f.total)
+    .filter((f) => playable(f) && f.correct < f.total)
     .sort((a, b) => b.total - b.correct - (a.total - a.correct) || a.correct - b.correct)
     .slice(0, 5)
   return {
     ...summarize(attempts),
     previous: summarize(previous),
+    firstAttempts: summarize([...firstByFact(attempts).values()]),
     learning: compareLearning(attempts, previous),
     activeDays: daily.filter((day) => day.total > 0).length,
     completed: sessions.filter((s) => s.finished).length,

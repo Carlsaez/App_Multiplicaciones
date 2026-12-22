@@ -1,27 +1,31 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
-/**
- * Cuenta atrás en segundos. Se reinicia a `seconds` cada vez que `active`
- * pasa a `true`, así que reactivar el modo (jugar otra vez) reinicia el
- * cronómetro automáticamente.
- */
-export function useTimer(seconds: number, onExpire: () => void, active: boolean): number {
+// Conserva hasta las fracciones de segundo al detenerse para leer una pista.
+export function useTimer(seconds: number, onExpire: () => void, active: boolean, paused = false): number {
   const [remaining, setRemaining] = useState(seconds)
+  const left = useRef(seconds * 1000)
   const expire = useEffectEvent(onExpire)
 
   useEffect(() => {
-    if (!active) return
-    const deadline = Date.now() + seconds * 1000
+    if (!active) {
+      left.current = seconds * 1000
+      return
+    }
+    if (paused) return
+    const deadline = Date.now() + left.current
     const id = setInterval(() => {
-      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
-      setRemaining(left || seconds)
-      if (left === 0) {
+      const ms = deadline - Date.now()
+      setRemaining(ms <= 0 ? seconds : Math.ceil(ms / 1000))
+      if (ms <= 0) {
         clearInterval(id)
         expire()
       }
-    }, 250)
-    return () => clearInterval(id)
-  }, [active, seconds])
+    }, 100)
+    return () => {
+      clearInterval(id)
+      left.current = Math.max(0, deadline - Date.now())
+    }
+  }, [active, seconds, paused])
 
-  return remaining
+  return active ? remaining : seconds
 }

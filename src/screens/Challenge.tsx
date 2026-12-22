@@ -1,3 +1,4 @@
+import { Coach } from '../components/Coach'
 import { useEffect, useState } from 'react'
 import { KeyRound } from 'lucide-react'
 import { ProgressBar } from '../components/ProgressBar'
@@ -23,14 +24,11 @@ export function Challenge({ kind, table, soundOn, onRecordAnswer, onExit }: Prop
   const question = questions[index]
 
   useEffect(() => {
-    if (choice === null) return
-    const timer = setTimeout(
-      () => {
-        setChoice(null)
-        setIndex((n) => n + 1)
-      },
-      choice === question.answer ? 900 : 2100,
-    )
+    if (choice === null || choice !== question.answer) return
+    const timer = setTimeout(() => {
+      setChoice(null)
+      setIndex((n) => n + 1)
+    }, 900)
     return () => clearTimeout(timer)
   }, [choice, question])
 
@@ -113,6 +111,27 @@ export function Challenge({ kind, table, soundOn, onRecordAnswer, onExit }: Prop
           </button>
         ))}
       </div>
+      {choice !== null && choice !== answer && (
+        <Coach
+          findRows={kind === 'treasure'}
+          a={kind === 'balloons' ? a : b}
+          b={kind === 'balloons' ? b : a}
+          choice={choice}
+          message={
+            kind === 'treasure'
+              ? `Esa llave da ${a * choice}. Buscamos ${a * b}. Cuenta las filas de ${a} para encontrar la llave.`
+              : series
+                ? b === series[0]
+                  ? `Empieza en ${(b + 1) * a} y retrocede ${a}. Es el salto que falta.`
+                  : `El salto es de ${a}. Suma ${a} a ${(b - 1) * a} para encontrar el número que falta.`
+                : undefined
+          }
+          onDone={() => {
+            setChoice(null)
+            setIndex((n) => n + 1)
+          }}
+        />
+      )}
       <p className="explanation" role="status">
         {choice !== null && `${choice === answer ? '¡Muy bien!' : 'Recuerda'} ${a} × ${b} = ${a * b}`}
       </p>

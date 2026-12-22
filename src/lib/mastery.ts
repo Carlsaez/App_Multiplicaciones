@@ -1,5 +1,6 @@
+import { playable } from './tables.js'
 /**
- * Modelo de dominio por multiplicación (1-10 × 1-10).
+ * Modelo de dominio por multiplicación (2-10 × 2-10).
  *
  * Cada multiplicación se guarda con una clave normalizada (el número menor
  * primero) porque 3×4 y 4×3 son el mismo hecho a efectos de aprendizaje:
@@ -91,7 +92,7 @@ export function getWeakestFacts(facts: FactsMap, count = 5): WeakFact[] {
       const [a, b] = key.split('x').map(Number)
       return { a, b, wrong: stats.wrong, correct: stats.correct }
     })
-    .filter((f) => f.wrong > 0)
+    .filter((f) => f.wrong > 0 && playable(f))
     .sort((x, y) => y.wrong - y.correct * 0.5 - (x.wrong - x.correct * 0.5))
     .slice(0, count)
 }

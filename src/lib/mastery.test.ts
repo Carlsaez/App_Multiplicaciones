@@ -71,9 +71,9 @@ describe('getWeakestFacts', () => {
 
   it('respects the requested count', () => {
     const facts: FactsMap = {
-      '1x2': { correct: 0, wrong: 1, lastSeen: 1 },
-      '1x3': { correct: 0, wrong: 2, lastSeen: 1 },
-      '1x4': { correct: 0, wrong: 3, lastSeen: 1 },
+      '2x2': { correct: 0, wrong: 1, lastSeen: 1 },
+      '2x3': { correct: 0, wrong: 2, lastSeen: 1 },
+      '2x4': { correct: 0, wrong: 3, lastSeen: 1 },
     }
     expect(getWeakestFacts(facts, 2)).toHaveLength(2)
   })

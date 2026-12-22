@@ -1,3 +1,4 @@
+import { Coach } from '../components/Coach'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Keypad } from '../components/Keypad'
 import { Results } from './Results'
@@ -25,12 +26,13 @@ export function TimeAttack({ progress, soundOn, onRecordAnswer, onFinish, onExit
   const [status, setStatus] = useState<'playing' | 'finished'>('playing')
   const [question, setQuestion] = useState<Question>(() => generateRandomQuestion(tables))
   const [input, setInput] = useState('')
+  const [miss, setMiss] = useState<number>()
   const [score, setScore] = useState(0)
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null)
   const reportedRef = useRef(false)
 
   const handleExpire = useCallback(() => setStatus('finished'), [])
-  const remaining = useTimer(DURATION, handleExpire, status === 'playing')
+  const remaining = useTimer(DURATION, handleExpire, status === 'playing', feedback === 'wrong')
 
   useEffect(() => {
     if (status === 'finished' && !reportedRef.current) {
@@ -47,19 +49,17 @@ export function TimeAttack({ progress, soundOn, onRecordAnswer, onFinish, onExit
     onRecordAnswer(question.a, question.b, correct, String(value))
     playIfEnabled(soundOn, correct ? playCorrect : playWrong)
     setFeedback(correct ? 'correct' : 'wrong')
+    if (!correct) setMiss(value)
     if (correct) setScore((s) => s + 1)
     setInput('')
   }
 
   useEffect(() => {
-    if (!feedback || status !== 'playing') return
-    const id = setTimeout(
-      () => {
-        setFeedback(null)
-        setQuestion(generateRandomQuestion(tables))
-      },
-      feedback === 'correct' ? 400 : 1000,
-    )
+    if (feedback !== 'correct' || status !== 'playing') return
+    const id = setTimeout(() => {
+      setFeedback(null)
+      setQuestion(generateRandomQuestion(tables))
+    }, 400)
     return () => clearTimeout(id)
   }, [feedback, status, tables])
 
@@ -111,6 +111,17 @@ export function TimeAttack({ progress, soundOn, onRecordAnswer, onFinish, onExit
         <span>{question.display[1]}</span>
         {feedback === 'wrong' && <span>= {question.a * question.b}</span>}
       </div>
+      {feedback === 'wrong' && (
+        <Coach
+          a={question.display[0]}
+          b={question.display[1]}
+          choice={miss}
+          onDone={() => {
+            setFeedback(null)
+            setQuestion(generateRandomQuestion(tables))
+          }}
+        />
+      )}
       <Keypad value={input} onChange={handleKeypadChange} onSubmit={() => submitValue(input)} maxLength={3} />
     </div>
   )

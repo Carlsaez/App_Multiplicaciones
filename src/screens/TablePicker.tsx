@@ -1,3 +1,4 @@
+import { TABLES } from '../lib/tables'
 import { StarRating } from '../components/StarRating'
 import type { StarCount } from '../lib/storage'
 
@@ -10,8 +11,6 @@ interface TablePickerProps {
   onPick: (table: number | 'mix') => void
   onBack: () => void
 }
-
-const TABLES = Array.from({ length: 10 }, (_, i) => i + 1)
 
 export function TablePicker({ title, subtitle, tableStars, allowMix, onPick, onBack }: TablePickerProps) {
   return (

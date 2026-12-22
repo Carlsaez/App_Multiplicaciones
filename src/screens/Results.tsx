@@ -1,5 +1,5 @@
 import { RoundContext } from '../hooks/round'
-import { useContext, useEffect, useState } from 'react'
+import { type ReactNode, useContext, useEffect, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { Mascot } from '../components/Mascot'
 import { StarRating } from '../components/StarRating'
@@ -8,6 +8,7 @@ import type { StarCount } from '../lib/storage'
 
 interface ResultsProps {
   title: string
+  reward?: ReactNode
   stars?: StarCount
   correctCount: number
   totalCount: number
@@ -24,6 +25,7 @@ interface ResultsProps {
 
 export function Results({
   title,
+  reward,
   stars,
   correctCount,
   totalCount,
@@ -54,7 +56,7 @@ export function Results({
 
   return (
     <div className="screen results-screen">
-      <Mascot mood={celebrate ? 'celebrating' : 'happy'} />
+      {reward ?? <Mascot mood={celebrate ? 'celebrating' : 'happy'} />}
       <h1 className="screen-title">{title}</h1>
       {stars !== undefined && <StarRating stars={stars} size="lg" animate />}
       {isNewRecord && <p className="results-record">🏆 ¡Nuevo récord!</p>}

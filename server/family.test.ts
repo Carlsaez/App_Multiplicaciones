@@ -99,3 +99,12 @@ describe('family sync', () => {
     expect(state.devices).toHaveLength(0)
   })
 })
+
+it('syncs the new adventures alongside previous sessions', () => {
+  const { state, parent, upload } = fixture()
+  const adventures = (['dragons', 'garden', 'pixels'] as const).map((game) => ({ ...done, game, id: crypto.randomUUID() }))
+  expect(upload(...adventures, game).status).toBe(200)
+  const result = handleFamily(state, { action: 'read', token: parent }, now)
+  expect(result.body.history).toHaveLength(4)
+  expect(result.body.history).toEqual(expect.arrayContaining(adventures))
+})

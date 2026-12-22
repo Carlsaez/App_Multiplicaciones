@@ -1,3 +1,4 @@
+import { Coach } from '../components/Coach'
 import { RoundContext } from '../hooks/round'
 import { useContext, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from 'react'
 import { Mascot, type MascotMood } from '../components/Mascot'
@@ -54,7 +55,10 @@ export function Race({ progress, soundOn, onRecordAnswer, onWin, onExit }: RaceP
       onRecordAnswer={onRecordAnswer}
       onWin={onWin}
       onExit={onExit}
-      onChangeDifficulty={() => { abandon(); setDifficulty(null) }}
+      onChangeDifficulty={() => {
+        abandon()
+        setDifficulty(null)
+      }}
     />
   )
 }
@@ -78,22 +82,36 @@ function RaceGame({ difficulty, tables, soundOn, onRecordAnswer, onWin, onExit, 
   const [mascotMood, setMascotMood] = useState<MascotMood>('happy')
   const [startedAt, setStartedAt] = useState(() => Date.now())
   const reportedRef = useRef(false)
+  const pause = useRef(0)
+  const nextStep = useRef(NUMI_STEP_MS[difficulty])
 
   const isFinished = state.status === 'finished'
+  const helping = state.status === 'answered' && state.selected !== state.question.a * state.question.b
 
   // Numi avanza a ritmo constante mientras la carrera siga en marcha: el
   // intervalo no debe reiniciarse cada vez que el estado pasa de "playing" a
   // "answered" y viceversa, o el jugador podría frenarla respondiendo rápido.
   useEffect(() => {
-    if (isFinished) return
-    const id = setInterval(() => dispatch({ type: 'numi-step' }), NUMI_STEP_MS[difficulty])
-    return () => clearInterval(id)
-  }, [isFinished, difficulty])
+    if (isFinished || helping) return
+    const period = NUMI_STEP_MS[difficulty]
+    let deadline = Date.now() + nextStep.current
+    const tick = () => {
+      dispatch({ type: 'numi-step' })
+      deadline = Date.now() + period
+      id = setTimeout(tick, period)
+    }
+    let id = setTimeout(tick, nextStep.current)
+    return () => {
+      clearTimeout(id)
+      nextStep.current = Math.max(0, deadline - Date.now())
+    }
+  }, [isFinished, helping, difficulty])
 
   useEffect(() => {
     if (state.answerId === 0) return
     const { question, selected, status, winner } = state
     const isCorrect = selected === question.a * question.b
+    if (!isCorrect) pause.current = Date.now()
     onRecordAnswer(question.a, question.b, isCorrect, String(selected))
     setMascotMood(isCorrect ? 'excited' : 'sad')
 
@@ -102,8 +120,8 @@ function RaceGame({ difficulty, tables, soundOn, onRecordAnswer, onWin, onExit, 
     const justWonHere = status === 'finished' && winner === 'player'
     if (!justWonHere) playIfEnabled(soundOn, isCorrect ? playCorrect : playWrong)
 
-    if (status === 'answered') {
-      const id = setTimeout(() => dispatch({ type: 'advance' }), isCorrect ? 500 : 1000)
+    if (status === 'answered' && isCorrect) {
+      const id = setTimeout(() => dispatch({ type: 'advance' }), 500)
       return () => clearTimeout(id)
     }
     // Solo queremos reaccionar cuando se registra una respuesta nueva.
@@ -125,6 +143,7 @@ function RaceGame({ difficulty, tables, soundOn, onRecordAnswer, onWin, onExit, 
   const restart = () => {
     reportedRef.current = false
     setMascotMood('happy')
+    nextStep.current = NUMI_STEP_MS[difficulty]
     setStartedAt(Date.now())
     dispatch({ type: 'restart', difficulty, tables })
   }
@@ -177,6 +196,17 @@ function RaceGame({ difficulty, tables, soundOn, onRecordAnswer, onWin, onExit, 
         <span className="question-display__times">×</span>
         <span>{state.question.display[1]}</span>
       </div>
+      {helping && (
+        <Coach
+          a={state.question.display[0]}
+          b={state.question.display[1]}
+          choice={state.selected!}
+          onDone={() => {
+            setStartedAt(startedAt + Date.now() - pause.current)
+            dispatch({ type: 'advance' })
+          }}
+        />
+      )}
       <AnswerChoices
         choices={state.question.choices}
         onSelect={(value) => dispatch({ type: 'answer', value })}

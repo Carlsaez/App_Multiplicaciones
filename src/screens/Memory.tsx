@@ -16,6 +16,8 @@ interface Card {
   id: string
   pairId: string
   label: string
+  a: number
+  b: number
 }
 
 type PairCount = 8 | 10
@@ -24,25 +26,26 @@ function buildBoardKey(table: number | 'mix', pairCount: PairCount): string {
   return `${table}-${pairCount}`
 }
 
-function pickPairCount(): PairCount {
+function pickPairCount(table: number | 'mix'): PairCount {
   if (typeof window === 'undefined') return 8
-  return window.innerWidth >= 768 ? 10 : 8
+  return table === 'mix' && window.innerWidth >= 768 ? 10 : 8
 }
 
 function buildCards(table: number | 'mix', pairCount: PairCount): Card[] {
   const pairs = generateMemoryPairs(table, pairCount)
   const cards: Card[] = pairs.flatMap((pair) => [
-    { id: `${pair.id}-q`, pairId: pair.id, label: `${pair.a} × ${pair.b}` },
-    { id: `${pair.id}-r`, pairId: pair.id, label: String(pair.product) },
+    { a: pair.a, b: pair.b, id: `${pair.id}-q`, pairId: pair.id, label: `${pair.a} × ${pair.b}` },
+    { a: pair.a, b: pair.b, id: `${pair.id}-r`, pairId: pair.id, label: String(pair.product) },
   ])
   return shuffle(cards)
 }
 
 export function Memory({ table, soundOn, bestMoves, onFinish, onExit }: MemoryProps) {
-  const [pairCount, setPairCount] = useState<PairCount>(() => pickPairCount())
+  const [pairCount, setPairCount] = useState<PairCount>(() => pickPairCount(table))
   const [cards, setCards] = useState<Card[]>(() => buildCards(table, pairCount))
   const [flipped, setFlipped] = useState<string[]>([])
   const [solved, setSolved] = useState<Set<string>>(new Set())
+  const [tip, setTip] = useState('Busca una multiplicación y su resultado.')
   const [moves, setMoves] = useState(0)
   const [busy, setBusy] = useState(false)
   const reportedRef = useRef(false)
@@ -100,6 +103,7 @@ export function Memory({ table, soundOn, bestMoves, onFinish, onExit }: MemoryPr
     const isMatch = firstCard.pairId === card.pairId
     move(isMatch)
     if (isMatch) {
+      setTip(`¡Pareja! ${card.a} × ${card.b} = ${card.a * card.b}`)
       playIfEnabled(soundOn, playCorrect)
       setTimeout(() => {
         setSolved((prev) => new Set(prev).add(card.pairId))
@@ -107,6 +111,12 @@ export function Memory({ table, soundOn, bestMoves, onFinish, onExit }: MemoryPr
         setBusy(false)
       }, 500)
     } else {
+      const operation = firstCard.id.endsWith('-q') ? firstCard : card
+      setTip(
+        firstCard.id.at(-1) === card.id.at(-1)
+          ? 'Prueba con una operación y un número.'
+          : `Para ${operation.a} × ${operation.b}, busca el ${operation.a * operation.b}. ¡Recuerda su sitio!`,
+      )
       playIfEnabled(soundOn, playWrong)
       setTimeout(() => {
         setFlipped([])
@@ -117,11 +127,12 @@ export function Memory({ table, soundOn, bestMoves, onFinish, onExit }: MemoryPr
 
   const restart = () => {
     reportedRef.current = false
-    const nextPairCount = pickPairCount()
+    const nextPairCount = pickPairCount(table)
     setPairCount(nextPairCount)
     setCards(buildCards(table, nextPairCount))
     setFlipped([])
     setSolved(new Set())
+    setTip('Busca una multiplicación y su resultado.')
     setMoves(0)
     setBusy(false)
   }
@@ -148,16 +159,30 @@ export function Memory({ table, soundOn, bestMoves, onFinish, onExit }: MemoryPr
         ←
       </button>
       <div className="memory-header">
-        <span>🔁 Intentos: {moves}</span>
+        <span>Intentos · {moves}</span>
+        <small role="status">{tip}</small>
       </div>
-      <div ref={gridRef} className={`memory-grid memory-grid--${pairCount}`} style={gridHeight ? { height: gridHeight } : undefined}>
+      <div
+        ref={gridRef}
+        className={`memory-grid memory-grid--${pairCount}`}
+        style={gridHeight ? { height: gridHeight } : undefined}
+      >
         {cards.map((card) => {
           const isFlipped = flipped.includes(card.id) || solved.has(card.pairId)
-          const classNames = ['memory-card', isFlipped ? 'memory-card--flipped' : '', solved.has(card.pairId) ? 'memory-card--solved' : '']
+          const classNames = [
+            'memory-card',
+            isFlipped ? 'memory-card--flipped' : '',
+            solved.has(card.pairId) ? 'memory-card--solved' : '',
+          ]
             .filter(Boolean)
             .join(' ')
           return (
-            <button key={card.id} className={classNames} onClick={() => flipCard(card)} aria-label={isFlipped ? card.label : 'Carta boca abajo'}>
+            <button
+              key={card.id}
+              className={classNames}
+              onClick={() => flipCard(card)}
+              aria-label={isFlipped ? card.label : 'Carta boca abajo'}
+            >
               <span className="memory-card__face memory-card__face--back">?</span>
               <span className="memory-card__face memory-card__face--front">{card.label}</span>
             </button>

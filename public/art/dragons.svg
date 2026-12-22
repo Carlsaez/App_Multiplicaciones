@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 126" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="mint" x2=".24" y2="1"><stop stop-color="#b6ff89"/><stop offset=".48" stop-color="#53edac"/><stop offset="1" stop-color="#00b6a0"/></linearGradient>
+  <linearGradient id="lemon" x2=".2" y2="1"><stop stop-color="#fffdbc"/><stop offset="1" stop-color="#ffac23"/></linearGradient>
+  <g id="wing"><path d="M75 85Q52 48 19 53Q33 65 21 79Q42 74 40 95Q54 86 66 103Z" fill="#148581" stroke="#148581" stroke-width="6"/><path d="M72 85Q50 56 21 54Q36 65 24 77Q44 72 42 92Q55 83 66 99Z" fill="url(#lemon)"/><path d="M23 55Q48 62 62 87M43 90Q44 71 30 63" fill="none" stroke="#42d499" stroke-width="5"/></g>
+  <g id="eye"><ellipse rx="8" ry="10" fill="#2c2257"/><circle cx="-2" cy="-4" r="3" fill="#fff"/><circle cx="3" cy="3" r="1.5" fill="#b9a1ff"/></g>
+  <path id="spark" d="M0 -10Q2 -2 8 0Q2 2 0 10Q-2 2 -8 0Q-2 -2 0 -10" fill="#fff58d" stroke="#fff" stroke-width="2"/>
+ </defs>
+ <ellipse cx="90" cy="115" rx="57" ry="6" fill="#523b92" opacity=".16"/>
+ <use href="#wing"/><use href="#wing" transform="translate(180) scale(-1 1)"/>
+ <g stroke="#148581" stroke-width="3">
+  <ellipse cx="90" cy="88" rx="32" ry="27" fill="url(#mint)"/>
+  <ellipse cx="90" cy="94" rx="19" ry="20" fill="url(#lemon)" stroke="none"/>
+  <path d="M66 39Q47 27 54 8Q62 19 78 21M114 39Q133 27 126 8Q118 19 102 21" fill="url(#lemon)" stroke="#db8737"/>
+  <path d="M79 25Q76 12 90 4Q104 12 101 25" fill="#ff914a" stroke="#ee7032"/>
+  <path d="M49 46C52 8 128 8 131 46C158 93 22 93 49 46Z" fill="url(#mint)"/>
+  <ellipse cx="67" cy="103" rx="14" ry="12" fill="url(#mint)"/><ellipse cx="113" cy="103" rx="14" ry="12" fill="url(#mint)"/>
+ </g>
+ <path d="M63 34Q70 28 80 28" stroke="#ddffbd" stroke-width="6"/>
+ <use href="#eye" x="68" y="49"/><use href="#eye" x="112" y="49"/>
+ <g fill="#ff96ad"><ellipse cx="58" cy="61" rx="7" ry="4"/><ellipse cx="122" cy="61" rx="7" ry="4"/></g>
+ <ellipse cx="90" cy="65" rx="22" ry="12" fill="#baffa8"/>
+ <path d="M81 64Q90 70 99 64Q90 81 81 64" fill="#fc6483" stroke="#382951" stroke-width="2"/>
+ <g fill="#237e69"><circle cx="85" cy="59" r="2"/><circle cx="95" cy="59" r="2"/></g>
+ <use href="#spark" x="28" y="32"/><use href="#spark" x="151" y="22"/><use href="#spark" transform="translate(158 99) scale(.7)"/>
+</svg>

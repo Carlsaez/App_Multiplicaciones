@@ -3,10 +3,10 @@ import { challenges } from './challenges'
 
 describe('challenges', () => {
   for (const kind of ['balloons', 'treasure', 'sequence'] as const) {
-    it(`${kind} has ten playable questions with a unique solution for each table`, () => {
-      for (let table = 1; table <= 10; table++) {
+    it(`${kind} has nine playable questions with a unique solution for each table`, () => {
+      for (let table = 2; table <= 10; table++) {
         const questions = challenges(kind, table)
-        expect(new Set(questions.map((q) => q.b)).size).toBe(10)
+        expect(new Set(questions.map((q) => q.b)).size).toBe(9)
         for (const { a, b, answer, choices, series } of questions) {
           expect(a).toBe(table)
           expect(choices).toHaveLength(4)
@@ -15,7 +15,7 @@ describe('challenges', () => {
           expect(kind === 'treasure' ? a * answer : answer).toBe(a * b)
           if (kind === 'sequence') {
             expect(series).toContain(b)
-            expect(series![0]).toBeGreaterThanOrEqual(1)
+            expect(series![0]).toBeGreaterThanOrEqual(2)
             expect(series![3]).toBeLessThanOrEqual(10)
             expect(series![3] - series![0]).toBe(3)
           }
@@ -23,7 +23,7 @@ describe('challenges', () => {
       }
     })
     it(`${kind} includes every table in mixed rounds`, () => {
-      expect(new Set(challenges(kind, 'mix').map((q) => q.a)).size).toBe(10)
+      expect(new Set(challenges(kind, 'mix').map((q) => q.a)).size).toBe(9)
     })
   }
 })

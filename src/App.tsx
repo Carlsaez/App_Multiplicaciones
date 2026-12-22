@@ -14,6 +14,8 @@ import { Duel } from './screens/Duel'
 import { Settings } from './screens/Settings'
 
 import { RoundContext } from './hooks/round'
+import { Adventure } from './screens/Adventure'
+import type { AdventureKind } from './lib/adventures'
 import { Challenge } from './screens/Challenge'
 import { Family } from './screens/Family'
 import { useSync } from './hooks/useSync'
@@ -23,8 +25,8 @@ import type { ChallengeKind } from './lib/challenges'
 
 export type Screen =
   | { name: 'family' | 'progress' | 'daily' }
-  | { name: 'challenge-picker'; kind: ChallengeKind }
-  | { name: ChallengeKind; table: number | 'mix' }
+  | { name: 'challenge-picker'; kind: ChallengeKind | Exclude<AdventureKind, 'garden'> }
+  | { name: ChallengeKind | AdventureKind; table: number | 'mix' }
   | { name: 'home' }
   | { name: 'settings' }
   | { name: 'practice-picker' }
@@ -91,6 +93,17 @@ function App() {
           <Challenge
             kind={screen.name}
             table={screen.table}
+            soundOn={progress.soundOn}
+            onRecordAnswer={recordAnswer}
+            onExit={goHome}
+          />
+        )}
+
+        {(screen.name === 'dragons' || screen.name === 'garden' || screen.name === 'pixels') && (
+          <Adventure
+            kind={screen.name}
+            table={screen.table}
+            completed={progress.history.filter((s) => s.game === screen.name && s.finished).length}
             soundOn={progress.soundOn}
             onRecordAnswer={recordAnswer}
             onExit={goHome}

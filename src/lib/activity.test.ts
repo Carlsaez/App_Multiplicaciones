@@ -71,8 +71,8 @@ describe('activity', () => {
   it('counts attempts once overall and shows coverage for both factors, including squares', () => {
     const attempts = [item(), item(today, false, 4, 3), item(today, false, 3, 3)]
     const data = report([{ ...practice, attempts }], 30, now)
-    expect(data.tables[2]).toMatchObject({ total: 3, coverage: 2, accuracy: 33 })
-    expect(data.tables[3]).toMatchObject({ total: 2, coverage: 1, accuracy: 50 })
+    expect(data.tables[1]).toMatchObject({ total: 3, coverage: 2, accuracy: 33 })
+    expect(data.tables[2]).toMatchObject({ total: 2, coverage: 1, accuracy: 50 })
     expect(data.total).toBe(3)
     expect(data.weak[0]).toMatchObject({ a: 3, b: 3 })
   })
@@ -113,4 +113,14 @@ describe('progress storage', () => {
     })
     expect(saveProgress(loadProgress())).toBe(false)
   })
+})
+
+it('retains historic attempts while excluding retired facts and retries from first-attempt results', () => {
+  const attempts = [item(today, false, 1, 7), item(today + 1, false, 7, 8), item(today + 2, true, 8, 7)]
+  const data = report([{ ...practice, game: 'pixels', attempts }], 7, now)
+  expect(data.total).toBe(3)
+  expect(data.firstAttempts).toEqual({ correct: 0, total: 1, accuracy: 0 })
+  expect(data.tables).toHaveLength(9)
+  expect(data.tables.find((t) => t.table === 7)?.total).toBe(2)
+  expect(data.weak).toHaveLength(1)
 })

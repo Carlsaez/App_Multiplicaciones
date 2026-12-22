@@ -1,3 +1,4 @@
+import { Coach } from '../components/Coach'
 import { useEffect, useReducer, useState } from 'react'
 import { Mascot, type MascotMood } from '../components/Mascot'
 import { ProgressBar } from '../components/ProgressBar'
@@ -97,6 +98,7 @@ export function HiddenNumber({ table, soundOn, onRecordAnswer, onExit }: HiddenN
     playIfEnabled(soundOn, isCorrect ? playCorrect : playWrong)
     setMascotMood(isCorrect ? 'excited' : 'sad')
 
+    if (!isCorrect) return
     const id = setTimeout(() => dispatch({ type: 'advance' }), 1400)
     return () => clearTimeout(id)
     // Solo queremos reaccionar cuando cambia el estado a "answered", no en
@@ -143,6 +145,16 @@ export function HiddenNumber({ table, soundOn, onRecordAnswer, onExit }: HiddenN
       </button>
       <ProgressBar value={state.currentIndex / state.queue.length} label={`${state.currentIndex + 1} / ${state.queue.length}`} />
       <Mascot mood={mascotMood} />
+      {isAnswered && !isCorrect && (
+        <Coach
+          findRows
+          choice={state.submittedValue!}
+          a={expectedValue}
+          b={current.product / expectedValue}
+          message={`Con ${state.submittedValue} ${state.submittedValue === 1 ? 'grupo' : 'grupos'} de ${current.product / expectedValue} tendrías ${state.submittedValue! * (current.product / expectedValue)}. Buscamos ${current.product}. Cuenta las filas para encontrar el número escondido.`}
+          onDone={() => dispatch({ type: 'advance' })}
+        />
+      )}
       <div className="hidden-question">
         {current.hidden === 'a' ? blank : <span>{current.a}</span>}
         <span className="question-display__times">×</span>
