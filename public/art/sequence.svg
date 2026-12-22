@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 126" stroke-linecap="round" stroke-linejoin="round" font-family="Arial, sans-serif" font-weight="1000" text-anchor="middle">
+<defs><linearGradient id="pink" x2=".28" y2="1"><stop stop-color="#ff9baf"/><stop offset=".54" stop-color="#ff4065"/><stop offset="1" stop-color="#cf1b55"/></linearGradient>
+<linearGradient id="blue" x2=".28" y2="1"><stop stop-color="#72e9ff"/><stop offset=".54" stop-color="#289dff"/><stop offset="1" stop-color="#3650e4"/></linearGradient>
+<linearGradient id="purple" x2=".28" y2="1"><stop stop-color="#bb8aff"/><stop offset=".54" stop-color="#8858fa"/><stop offset="1" stop-color="#5222be"/></linearGradient>
+<linearGradient id="gold" x2=".28" y2="1"><stop stop-color="#fff593"/><stop offset=".54" stop-color="#ffbe1d"/><stop offset="1" stop-color="#fd8118"/></linearGradient>
+<path id="star" d="M0 -19L6 -7L20 -5L10 5L12 19L0 12L-13 18L-10 4L-20 -6L-6 -7Z" fill="url(#gold)" stroke="#fffaac" stroke-width="2.5"/></defs>
+<ellipse cx="90" cy="114" rx="50" ry="5" fill="#573893" opacity=".14"/>
+<g transform="translate(36 87)"><rect x="-24" y="-22" width="48" height="50" rx="10" fill="#553187"/><rect x="-24" y="-26" width="48" height="49" rx="10" fill="url(#pink)" stroke="white" stroke-width="2"/><text y="10" fill="white" font-size="34">3</text></g><g transform="translate(90 64)"><rect x="-24" y="-22" width="48" height="50" rx="10" fill="#553187"/><rect x="-24" y="-26" width="48" height="49" rx="10" fill="url(#purple)" stroke="white" stroke-width="2"/><text y="10" fill="white" font-size="34">6</text></g><g transform="translate(144 41)"><rect x="-24" y="-22" width="48" height="50" rx="10" fill="#553187"/><rect x="-24" y="-26" width="48" height="49" rx="10" fill="url(#blue)" stroke="white" stroke-width="2"/><text y="10" fill="white" font-size="34">?</text></g><use href="#star" transform="translate(52 27) scale(.66)"/>
+</svg>

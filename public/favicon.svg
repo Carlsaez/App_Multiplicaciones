@@ -1,33 +1,28 @@
-<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#7C4DFF"/>
-      <stop offset="100%" stop-color="#FF6EC7"/>
-    </linearGradient>
-    <linearGradient id="star" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FFD54A"/>
-      <stop offset="100%" stop-color="#FFA726"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-
-  <!-- soft inner glow circle -->
-  <circle cx="256" cy="236" r="176" fill="#FFFFFF" opacity="0.08"/>
-
-  <!-- multiplication sign -->
-  <g stroke="#FFFFFF" stroke-width="46" stroke-linecap="round">
-    <line x1="176" y1="156" x2="336" y2="316"/>
-    <line x1="336" y1="156" x2="176" y2="316"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 310" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <radialGradient id="gold" cx=".35" cy=".29" r=".74"><stop stop-color="#fff993"/><stop offset=".5" stop-color="#ffdf32"/><stop offset=".84" stop-color="#ffbe0d"/><stop offset="1" stop-color="#ff8b17"/></radialGradient>
+  <linearGradient id="brim" x2="0" y2="1"><stop stop-color="#9066ff"/><stop offset=".55" stop-color="#5136bc"/><stop offset="1" stop-color="#32217b"/></linearGradient>
+  <linearGradient id="hat"><stop stop-color="#5932cf"/><stop offset=".3" stop-color="#8655fa"/><stop offset=".62" stop-color="#512ed0"/><stop offset="1" stop-color="#311b91"/></linearGradient>
+  <path id="star" d="M124 58Q148 11 171 58L197 108L254 116Q304 123 268 159L226 199L235 252Q244 300 201 278L150 251L98 278Q51 301 62 250L72 198L30 159Q-7 121 44 115L99 108Z"/>
+  <path id="shine" d="M0 -12Q2 -2 10 0Q2 2 0 12Q-2 2 -10 0Q-2 -2 0 -12" fill="#ffec6e"/>
+ </defs>
+ <g transform="rotate(-9 150 160)">
+  <use href="#star" y="5" fill="#e97312" stroke="#fead23" stroke-width="5"/>
+  <use href="#star" fill="url(#gold)" stroke="#ffed65" stroke-width="3"/>
+  <path d="M28 140Q24 124 55 124L89 119M74 258L81 218" stroke="#fff9ac" stroke-width="7" fill="none"/>
+  <path d="M239 124l13 2" stroke="#fff7a4" stroke-width="6"/>
+  <g fill="#ff8745"><ellipse cx="92" cy="189" rx="16" ry="9"/><ellipse cx="204" cy="189" rx="16" ry="9"/></g>
+  <ellipse cx="106" cy="162" rx="12" ry="18" fill="#341c5a"/><circle cx="102" cy="155" r="5" fill="white"/>
+  <path d="M177 167q11 -18 25 -2" stroke="#341c5a" stroke-width="9" fill="none"/>
+  <path d="M127 181Q148 188 170 181Q165 214 149 214Q132 214 127 181Z" fill="#552049" stroke="#552049" stroke-width="5"/>
+  <path d="M134 201Q148 191 163 201Q148 225 134 201" fill="#ff646a"/>
+  <g transform="rotate(22 150 95)">
+   <ellipse cx="151" cy="101" rx="99" ry="22" fill="#291875"/>
+   <path d="M54 102Q40 82 109 74L199 73Q264 84 247 105Q151 82 54 102" fill="url(#brim)" stroke="#a981ff" stroke-width="3"/>
+   <path d="M84 91Q106 16 141 8C172 1 199 22 217 42Q226 55 206 50L181 45L213 90Q150 76 84 91" fill="url(#hat)" stroke="#aa8aff" stroke-width="3"/>
+   <path d="M90 73Q144 59 201 71L210 88Q153 76 85 91Z" fill="#ffae15"/><path d="M90 73Q144 59 201 71" fill="none" stroke="#fff295" stroke-width="4"/>
+   <use href="#shine" x="143" y="35"/><use href="#shine" transform="translate(113 54) scale(.52)"/>
+   <path d="M171 59l7 10 13 3-10 9 1 14-13-7-11 5 2-13-8-10 13-1Z" stroke="#fff6ae" stroke-width="2" fill="#ffe431"/>
   </g>
-
-  <!-- star accent bottom right -->
-  <path fill="url(#star)" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"
-    d="M368 300
-       l22 44 48 7 -35 34 8 48 -43 -23 -43 23 8 -48 -35 -34 48 -7 z"/>
-
-  <!-- small sparkle top left -->
-  <g fill="#FFFFFF" opacity="0.9">
-    <path d="M132 120 l10 26 26 10 -26 10 -10 26 -10 -26 -26 -10 26 -10 z"/>
-  </g>
+ </g>
 </svg>

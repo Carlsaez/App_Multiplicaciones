@@ -8,7 +8,7 @@ interface BingoProps {
   table: number | 'mix'
   soundOn: boolean
   bestTimes: Record<string, number>
-  onRecordAnswer: (a: number, b: number, correct: boolean) => void
+  onRecordAnswer: (a: number, b: number, correct: boolean, response?: string) => void
   onFinish: (boardKey: string, seconds: number) => void
   onExit: () => void
 }
@@ -72,7 +72,7 @@ export function Bingo({ table, soundOn, bestTimes, onRecordAnswer, onFinish, onE
     const current = cells[queue[0]]
     const tapped = cells[i]
     const isCorrect = tapped.product === current.product
-    onRecordAnswer(current.a, current.b, isCorrect)
+    onRecordAnswer(current.a, current.b, isCorrect, String(tapped.product))
 
     if (!isCorrect) {
       setWrongCount((w) => w + 1)

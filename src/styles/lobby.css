@@ -1,0 +1,215 @@
+body {
+  background: radial-gradient(#e7e6fb 1px, transparent 1.4px) center top / 24px 24px, #f8f8ff;
+  font-weight: 650;
+}
+h1,h2,h3,.brand,.daily-actions button,.table-tile__number,.question-display,.big-button {
+  font-family: var(--display);
+  font-weight: 600;
+}
+button { color: inherit; padding: 0; font-weight: 800; font-size: inherit; }
+button:focus-visible,summary:focus-visible { outline: 3px solid #1972e4; outline-offset: 3px; }
+button:disabled { cursor: default; }
+.wide { width: min(1120px, 100%); margin-inline: auto; }
+.topbar {
+  background: white;
+  padding: var(--safe-top) max(24px, var(--safe-right)) 0 max(24px, var(--safe-left));
+  box-shadow: 0 2px 0 #ebe9fa;
+}
+.topbar .wide,.topbar nav,.quick,.brand,.topbar nav button,.star-count,.gear,
+.daily-actions,.daily-actions button,.goal,.game-tools,.filters,.filters button,.game-copy,.game-copy i,.daily {
+  display: flex;
+  align-items: center;
+}
+.topbar .wide { height: 82px; justify-content: space-between; gap: 12px; }
+.brand { font-size: 1.76rem; letter-spacing: -.6px; gap: 9px; font-weight: 650; }
+.brand b { color: var(--color-primary); font-weight: 650; }
+.brand img { width: 52px; transform: rotate(-7deg); }
+.topbar nav { gap: 10px; }
+.topbar nav button,.filters button {
+  justify-content: center;
+  font-weight: 850;
+  color: #635e83;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 30px;
+  transition: background .2s, color .2s;
+}
+.topbar nav svg { width: 21px; stroke-width: 2.5; }
+.topbar nav button[aria-current],.topbar nav button:hover,.gear:hover { color: #6939de; background: #f0ebff; }
+.quick { gap: 14px; }
+.star-count,.gear { height: 43px; border-radius: 25px; justify-content: center; }
+.star-count { border: 1.5px solid #ffe199; background: #fff7da; min-width: 73px; gap: 7px; color: #99540e; font-weight: 950; font-size: 1.15rem; }
+.star-count svg { stroke-width: 2.2; }
+.gear { width: 43px; color: #635e83; background: #f4f3fc; }
+.lobby { padding: 14px 0 32px; }
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 30px;
+  background: linear-gradient(112deg, #5d34df 1%, #7143ed 40%, #9161ff 75%, #673ad9);
+  color: white;
+  box-shadow: 0 5px 0 #5230bb, 0 12px 25px #613ace1c;
+}
+.constellation { position: absolute; inset: 0; background: url('/art/sky.svg') center / 100% 100% no-repeat; z-index: -2; }
+.hero-numi {
+  position: absolute;
+  height: 89%;
+  top: 4%;
+  left: 71.4%;
+  transform: translateX(-50%) rotate(5deg);
+  filter: drop-shadow(0 10px 6px #50219e59);
+  z-index: -1;
+}
+.hero-content { padding: 32px 0 36px 4.2%; width: 55%; }
+.daily { gap: 6px; font-size: .82rem; text-transform: uppercase; letter-spacing: 1.3px; font-weight: 950; }
+.hero h1 {
+  margin: 7px 0;
+  font-size: clamp(2.4rem,4.35vw,3.55rem);
+  line-height: 1.1;
+  letter-spacing: -.6px;
+  text-shadow: 0 3px 0 #4522b060;
+  overflow-wrap: anywhere;
+}
+.hero p { font-size: clamp(1rem, 1.55vw, 1.14rem); font-weight: 700; }
+.daily-actions { gap: 26px; margin-top: 24px; }
+.daily-actions button {
+  border-radius: 18px;
+  padding: 0 24px;
+  min-height: 54px;
+  background: linear-gradient(#ffe362,#ffcd2b);
+  color: #412563;
+  font-size: 1.28rem;
+  gap: 9px;
+  box-shadow: 0 5px 0 #f6a31c, inset 0 2px #fff596, 0 9px 14px #3a178342;
+}
+.daily-actions button:hover { filter: brightness(1.055); }
+.daily-actions button:active { transform: translateY(3px); }
+.goal { font-size: 1.05rem; font-weight: 850; gap: 12px; }
+.goal span { height: 12px; width: clamp(75px,9vw,125px); border-radius: 30px; background: #4520ad99; box-shadow: inset 0 2px 3px #4422957a, 0 1px #ffffff40; }
+.goal i { display: block; height: 100%; background: #ffda3a; border-radius: inherit; }
+.game-tools { justify-content: space-between; margin: 36px 0 20px; gap: 12px; }
+.game-tools h2 { font-size: 2rem; }
+.filters { gap: 9px; }
+.filters button {
+  min-height: 40px;
+  font-size: .94rem;
+  font-weight: 850;
+  padding: 0 16px;
+  background: white;
+  border: 1.5px solid #e6e3f5;
+  box-shadow: 0 2px 0 #e8e5f5;
+}
+.filters svg { stroke-width: 2.5; }
+.filters button:hover { color: var(--color-primary); }
+.filters button[aria-pressed=true] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: 0 3px #512cbc;
+  color: white;
+}
+.catalog { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px 20px; }
+.game {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border-radius: 24px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 4px 0 #e3e1f3, 0 6px 15px #3830620c;
+  transition: transform .18s, box-shadow .18s;
+}
+.scene {
+  width: 100%;
+  position: relative;
+  height: clamp(124px,11vw,148px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-image: url('/art/confetti.svg'), radial-gradient(ellipse at 50% 80%, #ffffff66, transparent 75%);
+  background-size: 100% 100%;
+}
+.scene img { height: 90%; width: 80%; position: absolute; object-fit: contain; filter: drop-shadow(0 5px 3px #41277622); transition: transform .22s; }
+.new { position: absolute; left: 11px; top: 10px; padding: 4px 10px; background: #6a35d7; color: white; font-size: .72rem; border-radius: 25px; font-weight: 900; }
+.game-copy { gap: 5px; width: 100%; justify-content: space-between; padding: 15px 16px 16px; flex: 1; }
+.game-copy h3 { font-size: clamp(1.12rem,1.66vw,1.37rem); line-height: 1.14; }
+.game-copy span { display: block; margin-top: 5px; color: var(--color-text-soft); font-size: .87rem; font-weight: 700; }
+.game-copy i { justify-content: center; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; background: color-mix(in srgb, currentColor 12%, white); }
+@media (hover: hover) {
+  .game:hover { transform: translateY(-4px); box-shadow: 0 5px 0 #d9d4f4, 0 10px 22px #4634981c; }
+  .game:hover img { transform: scale(1.075) rotate(-4deg); }
+}
+.game:active { transform: translateY(2px); }
+@media (max-width: 990px) {
+  .catalog { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px 16px; }
+  .brand { font-size: 1.45rem; }
+  .brand img { width: 43px; }
+  .topbar nav { gap: 3px; }
+  .topbar nav button { padding: 0 11px; font-size: .93rem; }
+  .topbar { padding-inline: 16px; }
+  .hero-content { padding: 25px 0 28px 4%; }
+  .daily-actions { gap: 16px; }
+  .daily-actions button { padding: 0 17px; font-size: 1.1rem; }
+  .hero-numi { max-width: 30%; }
+  .filters button { padding-inline: 12px; }
+}
+@media (max-width: 780px) {
+  .topbar .wide { flex-wrap: wrap; height: auto; gap: 6px; padding-block: 10px; }
+  .topbar nav { order: 3; width: 100%; justify-content: space-evenly; }
+  .topbar nav button { min-height: 38px; flex: 1; }
+  .game-tools { flex-direction: column; align-items: start; margin: 28px 0 16px; }
+  .game-tools h2 { font-size: 1.7rem; }
+  .catalog { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .daily-actions { flex-direction: column; align-items: start; margin-top: 16px; gap: 14px; }
+  .hero-numi { max-width: 38%; left: 77%; }
+  .hero-content { width: 59%; }
+  .hero h1 { font-size: 2rem; }
+  .goal { font-size: .91rem; }
+  .goal span { width: 96px; }
+  .constellation { background-size: 135% 100%; background-position: 80% center; }
+}
+@media (max-width: 550px) {
+  .lobby { padding-top: 2px; }
+  .topbar .wide { gap: 10px; }
+  .topbar nav button { flex: auto; gap: 5px; padding-inline: 6px; font-size: .87rem; }
+  .topbar nav svg { width: 18px; }
+  .brand { font-size: 1.28rem; gap: 5px; }
+  .quick { gap: 7px; }
+  .gear,.star-count { height: 37px; min-width: 37px; font-size: .96rem; }
+  .gear { width: 37px; }
+  .quick svg { width: 20px; }
+  .star-count { min-width: 53px; gap: 4px; }
+  .hero { border-radius: 22px; }
+  .hero-content { width: 62%; padding: 21px 0 19px 5%; }
+  .hero h1 { font-size: clamp(1.52rem,6.6vw,2rem); }
+  .hero p { font-size: .88rem; line-height: 1.32; }
+  .hero-numi { left: 80%; max-width: 40%; }
+  .constellation { background-size: 160% 100%; background-position: 70% center; }
+  .daily { font-size: .69rem; }
+  .daily-actions button { min-height: 44px; border-radius: 14px; font-size: 1.03rem; padding-inline: 14px; gap: 5px; }
+  .daily-actions button svg { width: 16px; }
+  .filters { gap: 5px; width: 100%; }
+  .filters button { flex: auto; padding: 0 5px; font-size: .8rem; min-height: 38px; gap: 4px; }
+  .filters svg { display: none; }
+  .catalog { gap: 17px 12px; }
+  .game { border-radius: 18px; }
+  .scene { height: 27vw; }
+  .scene img { height: 82%; }
+  .new { padding: 3px 6px; top: 5px; left: 6px; font-size: .59rem; }
+  .game-copy { padding: 12px 10px; align-items: start; }
+  .game-copy i { display: none; }
+  .game-copy h3 { font-size: 1.06rem; }
+  .game-copy span { font-size: .77rem; line-height: 1.24; }
+}
+@media (max-width: 358px) {
+  .brand img { width: 30px; }
+  .brand { font-size: 1.1rem; }
+  .topbar nav button { font-size: .76rem; }
+  .daily-actions button { font-size: .9rem; }
+  .filters button { font-size: .73rem; }
+}
+.constellation { mask-image: linear-gradient(to right,transparent 30%,black 48%); }
+@media (max-width: 780px) {
+  .constellation { mask-image: linear-gradient(to right,transparent 48%,black 65%); }
+}

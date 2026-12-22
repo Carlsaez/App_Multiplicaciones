@@ -11,7 +11,7 @@ import type { ProgressState } from '../lib/storage'
 interface TrueFalseProps {
   progress: ProgressState
   soundOn: boolean
-  onRecordAnswer: (a: number, b: number, correct: boolean) => void
+  onRecordAnswer: (a: number, b: number, correct: boolean, response?: string) => void
   onFinish: (score: number) => void
   onExit: () => void
 }
@@ -56,7 +56,7 @@ export function TrueFalse({ progress, soundOn, onRecordAnswer, onFinish, onExit 
     if (feedback !== null || status !== 'playing' || !current) return
 
     const correct = saidTrue === current.isTrue
-    onRecordAnswer(current.a, current.b, correct)
+    onRecordAnswer(current.a, current.b, correct, current.shown + (saidTrue ? ' · Verdad' : ' · Mentira'))
     setFeedback(correct ? 'correct' : 'wrong')
     setMascotMood(correct ? 'excited' : 'sad')
 
@@ -71,16 +71,23 @@ export function TrueFalse({ progress, soundOn, onRecordAnswer, onFinish, onExit 
       setStreak(0)
       playIfEnabled(soundOn, playWrong)
     }
-
-    setTimeout(() => {
-      setFeedback(null)
-      if (index + 1 >= round.length) {
-        setStatus('finished')
-      } else {
-        setIndex((i) => i + 1)
-      }
-    }, 700)
   }
+
+  useEffect(() => {
+    if (!feedback || status !== 'playing') return
+    const id = setTimeout(
+      () => {
+        setFeedback(null)
+        if (index + 1 >= round.length) {
+          setStatus('finished')
+        } else {
+          setIndex((i) => i + 1)
+        }
+      },
+      feedback === 'wrong' ? 1400 : 700,
+    )
+    return () => clearTimeout(id)
+  }, [feedback, status, index, round.length])
 
   const restart = () => {
     reportedRef.current = false
@@ -131,6 +138,7 @@ export function TrueFalse({ progress, soundOn, onRecordAnswer, onFinish, onExit 
         <span className="question-display__times">=</span>
         <span>{current.shown}</span>
       </div>
+      {feedback && !current.isTrue && <p role="status">La solución es {current.a} × {current.b} = {current.a * current.b}</p>}
       <div className="tf-buttons">
         <button type="button" className="tf-button tf-button--true" onClick={() => answer(true)} disabled={feedback !== null}>
           ✓ Verdad

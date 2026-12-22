@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 126" stroke-linecap="round" stroke-linejoin="round" font-family="Arial, sans-serif" font-weight="1000" text-anchor="middle">
+<defs><linearGradient id="pink" x2=".28" y2="1"><stop stop-color="#ff9baf"/><stop offset=".54" stop-color="#ff4065"/><stop offset="1" stop-color="#cf1b55"/></linearGradient>
+<linearGradient id="blue" x2=".28" y2="1"><stop stop-color="#72e9ff"/><stop offset=".54" stop-color="#289dff"/><stop offset="1" stop-color="#3650e4"/></linearGradient>
+<linearGradient id="gold" x2=".28" y2="1"><stop stop-color="#fff593"/><stop offset=".54" stop-color="#ffbe1d"/><stop offset="1" stop-color="#fd8118"/></linearGradient>
+<path id="star" d="M0 -19L6 -7L20 -5L10 5L12 19L0 12L-13 18L-10 4L-20 -6L-6 -7Z" fill="url(#gold)" stroke="#fffaac" stroke-width="2.5"/></defs>
+<ellipse cx="90" cy="114" rx="50" ry="5" fill="#573893" opacity=".14"/>
+<path d="M44 76Q50 96 87 111M90 69Q103 84 87 111M134 78Q125 103 87 111" stroke="#6864af" stroke-width="2" fill="none"/>
+<g transform="translate(133 49) rotate(20)">
+<path d="M0 29L-5 38H5Z" fill="url(#blue)"/>
+<path d="M0 31C-22 26 -41 -23 -9 -31C30 -42 37 15 0 31" fill="url(#blue)" stroke="white" stroke-width="1.5"/>
+<path d="M-17 -12Q-15 -21 -7 -23" stroke="white" stroke-opacity=".78" stroke-width="5" fill="none"/>
+<text x="0" y="11" font-size="24" fill="#fff" stroke="#43215c" stroke-opacity=".12" stroke-width="2" paint-order="stroke">18</text></g><g transform="translate(46 49) rotate(-18)">
+<path d="M0 29L-5 38H5Z" fill="url(#pink)"/>
+<path d="M0 31C-22 26 -41 -23 -9 -31C30 -42 37 15 0 31" fill="url(#pink)" stroke="white" stroke-width="1.5"/>
+<path d="M-17 -12Q-15 -21 -7 -23" stroke="white" stroke-opacity=".78" stroke-width="5" fill="none"/>
+<text x="0" y="11" font-size="24" fill="#fff" stroke="#43215c" stroke-opacity=".12" stroke-width="2" paint-order="stroke">12</text></g><g transform="translate(90 37) rotate(6)">
+<path d="M0 29L-5 38H5Z" fill="url(#gold)"/>
+<path d="M0 31C-22 26 -41 -23 -9 -31C30 -42 37 15 0 31" fill="url(#gold)" stroke="white" stroke-width="1.5"/>
+<path d="M-17 -12Q-15 -21 -7 -23" stroke="white" stroke-opacity=".78" stroke-width="5" fill="none"/>
+<text x="0" y="11" font-size="24" fill="#fff" stroke="#43215c" stroke-opacity=".12" stroke-width="2" paint-order="stroke">6</text></g>
+<path d="M87 111Q70 98 69 110Q71 118 87 111Q103 97 104 108Q106 116 87 111" fill="#fe648c" stroke="#e42c70" stroke-width="2"/>
+</svg>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useProgress } from './hooks/useProgress'
-import { Home } from './screens/Home'
+import { Header, Home } from './screens/Home'
 import { TablePicker } from './screens/TablePicker'
 import { Practice } from './screens/Practice'
 import { TimeAttack } from './screens/TimeAttack'
@@ -13,7 +13,16 @@ import { HiddenNumber } from './screens/HiddenNumber'
 import { Duel } from './screens/Duel'
 import { Settings } from './screens/Settings'
 
+import { RoundContext } from './hooks/round'
+import { Challenge } from './screens/Challenge'
+import { Dashboard, Achievements } from './screens/Dashboard'
+import { gameNames } from './lib/activity'
+import type { ChallengeKind } from './lib/challenges'
+
 export type Screen =
+  | { name: 'family' | 'progress' | 'daily' }
+  | { name: 'challenge-picker'; kind: ChallengeKind }
+  | { name: ChallengeKind; table: number | 'mix' }
   | { name: 'home' }
   | { name: 'settings' }
   | { name: 'practice-picker' }
@@ -34,6 +43,8 @@ function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
   const {
     progress,
+    round,
+    unsaved,
     recordAnswer,
     setTableStars,
     setTimeAttackBest,
@@ -44,137 +55,180 @@ function App() {
     setChildName,
     setSoundOn,
     resetProgress,
-  } = useProgress()
+  } = useProgress(screen)
 
-  const goHome = () => setScreen({ name: 'home' })
+  const navigate = (next: Screen) => {
+    round.abandon()
+    setScreen(next)
+    window.scrollTo(0, 0)
+  }
+  const goHome = () => navigate({ name: 'home' })
+  const mainPage = ['home', 'family', 'progress', 'settings'].includes(screen.name)
 
   return (
-    <div className="app-shell">
-      {screen.name === 'home' && <Home progress={progress} onNavigate={setScreen} onSetName={setChildName} />}
+    <RoundContext.Provider value={round}>
+      {mainPage && <Header page={screen.name} progress={progress} onNavigate={navigate} />}
+      {unsaved && <p role="alert">No se ha podido guardar el progreso. Los últimos cambios se perderán al cerrar la página.</p>}
+      <div className="app-shell">
+        {screen.name === 'home' && <Home progress={progress} onNavigate={navigate} />}
+        {screen.name === 'family' && <Dashboard progress={progress} onNavigate={navigate} />}
+        {screen.name === 'progress' && <Achievements progress={progress} onNavigate={navigate} />}
+        {screen.name === 'challenge-picker' && (
+          <TablePicker
+            title={gameNames[screen.kind]}
+            subtitle="Elige una tabla o prueba con todas"
+            allowMix
+            tableStars={progress.tableStars}
+            onPick={(table) => navigate({ name: screen.kind, table })}
+            onBack={goHome}
+          />
+        )}
+        {(screen.name === 'balloons' || screen.name === 'sequence' || screen.name === 'treasure') && (
+          <Challenge
+            kind={screen.name}
+            table={screen.table}
+            soundOn={progress.soundOn}
+            onRecordAnswer={recordAnswer}
+            onExit={goHome}
+          />
+        )}
 
-      {screen.name === 'settings' && (
-        <Settings progress={progress} onSetName={setChildName} onSetSound={setSoundOn} onReset={resetProgress} onBack={goHome} />
-      )}
+        {screen.name === 'settings' && (
+          <Settings
+            progress={progress}
+            onSetName={setChildName}
+            onSetSound={setSoundOn}
+            onReset={resetProgress}
+            onBack={goHome}
+          />
+        )}
 
-      {screen.name === 'practice-picker' && (
-        <TablePicker
-          title="Elige una tabla"
-          subtitle="¿Qué tabla quieres practicar?"
-          tableStars={progress.tableStars}
-          onPick={(table) => {
-            if (table !== 'mix') setScreen({ name: 'practice', table })
-          }}
-          onBack={goHome}
-        />
-      )}
+        {screen.name === 'practice-picker' && (
+          <TablePicker
+            title="Elige una tabla"
+            subtitle="¿Qué tabla quieres practicar?"
+            tableStars={progress.tableStars}
+            onPick={(table) => {
+              if (table !== 'mix') navigate({ name: 'practice', table })
+            }}
+            onBack={goHome}
+          />
+        )}
 
-      {screen.name === 'practice' && (
-        <Practice
-          key={screen.table}
-          table={screen.table}
-          soundOn={progress.soundOn}
-          onRecordAnswer={recordAnswer}
-          onFinish={(stars) => setTableStars(screen.table, stars)}
-          onExit={goHome}
-        />
-      )}
+        {screen.name === 'practice' && (
+          <Practice
+            key={screen.table}
+            table={screen.table}
+            soundOn={progress.soundOn}
+            onRecordAnswer={recordAnswer}
+            onFinish={(stars) => setTableStars(screen.table, stars)}
+            onExit={goHome}
+          />
+        )}
 
-      {screen.name === 'time-attack' && (
-        <TimeAttack
-          progress={progress}
-          soundOn={progress.soundOn}
-          onRecordAnswer={recordAnswer}
-          onFinish={setTimeAttackBest}
-          onExit={goHome}
-        />
-      )}
+        {screen.name === 'time-attack' && (
+          <TimeAttack
+            progress={progress}
+            soundOn={progress.soundOn}
+            onRecordAnswer={recordAnswer}
+            onFinish={setTimeAttackBest}
+            onExit={goHome}
+          />
+        )}
 
-      {screen.name === 'memory-picker' && (
-        <TablePicker
-          title="Elige una tabla"
-          subtitle="¿Con qué tabla quieres jugar a las parejas?"
-          tableStars={progress.tableStars}
-          allowMix
-          onPick={(table) => setScreen({ name: 'memory', table })}
-          onBack={goHome}
-        />
-      )}
+        {screen.name === 'memory-picker' && (
+          <TablePicker
+            title="Elige una tabla"
+            subtitle="¿Con qué tabla quieres jugar a las parejas?"
+            tableStars={progress.tableStars}
+            allowMix
+            onPick={(table) => navigate({ name: 'memory', table })}
+            onBack={goHome}
+          />
+        )}
 
-      {screen.name === 'memory' && (
-        <Memory
-          key={String(screen.table)}
-          table={screen.table}
-          soundOn={progress.soundOn}
-          bestMoves={progress.memoryBestMoves}
-          onFinish={setMemoryBest}
-          onExit={goHome}
-        />
-      )}
+        {screen.name === 'memory' && (
+          <Memory
+            key={String(screen.table)}
+            table={screen.table}
+            soundOn={progress.soundOn}
+            bestMoves={progress.memoryBestMoves}
+            onFinish={setMemoryBest}
+            onExit={goHome}
+          />
+        )}
 
-      {screen.name === 'smart-review' && (
-        <SmartReview progress={progress} soundOn={progress.soundOn} onRecordAnswer={recordAnswer} onExit={goHome} />
-      )}
+        {(screen.name === 'smart-review' || screen.name === 'daily') && (
+          <SmartReview
+            daily={screen.name === 'daily'}
+            progress={progress}
+            soundOn={progress.soundOn}
+            onRecordAnswer={recordAnswer}
+            onExit={goHome}
+          />
+        )}
 
-      {screen.name === 'bingo-picker' && (
-        <TablePicker
-          title="Elige una tabla"
-          subtitle="¿Con qué tabla jugamos al bingo?"
-          tableStars={progress.tableStars}
-          allowMix
-          onPick={(table) => setScreen({ name: 'bingo', table })}
-          onBack={goHome}
-        />
-      )}
+        {screen.name === 'bingo-picker' && (
+          <TablePicker
+            title="Elige una tabla"
+            subtitle="¿Con qué tabla jugamos al bingo?"
+            tableStars={progress.tableStars}
+            allowMix
+            onPick={(table) => navigate({ name: 'bingo', table })}
+            onBack={goHome}
+          />
+        )}
 
-      {screen.name === 'bingo' && (
-        <Bingo
-          key={String(screen.table)}
-          table={screen.table}
-          soundOn={progress.soundOn}
-          bestTimes={progress.bingoBestTime}
-          onRecordAnswer={recordAnswer}
-          onFinish={setBingoBest}
-          onExit={goHome}
-        />
-      )}
+        {screen.name === 'bingo' && (
+          <Bingo
+            key={String(screen.table)}
+            table={screen.table}
+            soundOn={progress.soundOn}
+            bestTimes={progress.bingoBestTime}
+            onRecordAnswer={recordAnswer}
+            onFinish={setBingoBest}
+            onExit={goHome}
+          />
+        )}
 
-      {screen.name === 'true-false' && (
-        <TrueFalse
-          progress={progress}
-          soundOn={progress.soundOn}
-          onRecordAnswer={recordAnswer}
-          onFinish={setTrueFalseBest}
-          onExit={goHome}
-        />
-      )}
+        {screen.name === 'true-false' && (
+          <TrueFalse
+            progress={progress}
+            soundOn={progress.soundOn}
+            onRecordAnswer={recordAnswer}
+            onFinish={setTrueFalseBest}
+            onExit={goHome}
+          />
+        )}
 
-      {screen.name === 'race' && (
-        <Race progress={progress} soundOn={progress.soundOn} onRecordAnswer={recordAnswer} onWin={addRaceWin} onExit={goHome} />
-      )}
+        {screen.name === 'race' && (
+          <Race progress={progress} soundOn={progress.soundOn} onRecordAnswer={recordAnswer} onWin={addRaceWin} onExit={goHome} />
+        )}
 
-      {screen.name === 'hidden-picker' && (
-        <TablePicker
-          title="Elige una tabla"
-          subtitle="Adivina el número que falta"
-          tableStars={progress.tableStars}
-          allowMix
-          onPick={(table) => setScreen({ name: 'hidden', table })}
-          onBack={goHome}
-        />
-      )}
+        {screen.name === 'hidden-picker' && (
+          <TablePicker
+            title="Elige una tabla"
+            subtitle="Adivina el número que falta"
+            tableStars={progress.tableStars}
+            allowMix
+            onPick={(table) => navigate({ name: 'hidden', table })}
+            onBack={goHome}
+          />
+        )}
 
-      {screen.name === 'hidden' && (
-        <HiddenNumber
-          key={String(screen.table)}
-          table={screen.table}
-          soundOn={progress.soundOn}
-          onRecordAnswer={recordAnswer}
-          onExit={goHome}
-        />
-      )}
+        {screen.name === 'hidden' && (
+          <HiddenNumber
+            key={String(screen.table)}
+            table={screen.table}
+            soundOn={progress.soundOn}
+            onRecordAnswer={recordAnswer}
+            onExit={goHome}
+          />
+        )}
 
-      {screen.name === 'duel' && <Duel progress={progress} soundOn={progress.soundOn} onExit={goHome} />}
-    </div>
+        {screen.name === 'duel' && <Duel progress={progress} soundOn={progress.soundOn} onExit={goHome} />}
+      </div>
+    </RoundContext.Provider>
   )
 }
 

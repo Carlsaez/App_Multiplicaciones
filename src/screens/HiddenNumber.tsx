@@ -10,7 +10,7 @@ import { starsForWrongCount } from '../lib/scoring'
 interface HiddenNumberProps {
   table: number | 'mix'
   soundOn: boolean
-  onRecordAnswer: (a: number, b: number, correct: boolean) => void
+  onRecordAnswer: (a: number, b: number, correct: boolean, response?: string) => void
   onExit: () => void
 }
 
@@ -93,7 +93,7 @@ export function HiddenNumber({ table, soundOn, onRecordAnswer, onExit }: HiddenN
 
   useEffect(() => {
     if (state.status !== 'answered' || !current) return
-    onRecordAnswer(current.a, current.b, isCorrect)
+    onRecordAnswer(current.a, current.b, isCorrect, String(state.submittedValue))
     playIfEnabled(soundOn, isCorrect ? playCorrect : playWrong)
     setMascotMood(isCorrect ? 'excited' : 'sad')
 

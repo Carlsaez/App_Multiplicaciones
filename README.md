@@ -2,6 +2,8 @@
 
 Aplicación web para aprender las tablas de multiplicar (1 a 10) jugando. Funciona en el móvil, en el iPad y en el ordenador, y se puede instalar como una app aunque es una web (PWA), incluso sin conexión a internet.
 
+La pantalla de inicio permite filtrar los juegos por tipo y continuar el reto diario de 10 aciertos individuales. El nombre es opcional y se puede cambiar en Ajustes. En **Mi progreso** se ven las estrellas de cada tabla, los récords y las operaciones distintas trabajadas.
+
 ## Modos de juego
 
 - **Practicar tablas**: elige una tabla y responde 10 preguntas para ganar hasta 3 estrellas.
@@ -12,9 +14,23 @@ Aplicación web para aprender las tablas de multiplicar (1 a 10) jugando. Funcio
 - **Parejas**: encuentra cada multiplicación con su resultado en un juego de memoria.
 - **Bingo de tablas**: aparece una multiplicación y hay que tocar su resultado en el cartón hasta completarlo.
 - **Carrera contra Numi**: cada acierto avanza al jugador; Numi avanza sola a un ritmo fijo según la dificultad elegida.
+- **Explota globos** combina multiplicaciones y globos numerados. Hay que pinchar el que contiene el resultado.
+- **Cofre del tesoro** propone cuatro llaves con operaciones. Solo una produce el valor del cofre.
+- **Salta de número** propone completar una serie de múltiplos de la tabla elegida.
 - **Duelo a dos**: pantalla partida para jugar dos personas a la vez, cada una en su mitad; gana quien acierte antes.
 
 El progreso (estrellas, récords y qué multiplicaciones cuestan más) se guarda en el propio dispositivo, no hace falta cuenta ni conexión.
+
+## Panel familiar
+
+En **Familia** se puede elegir hoy, los últimos 7 días o los últimos 30 días. Cada intervalo incluye el día en curso según el calendario local. Se compara con los mismos días inmediatamente anteriores.
+
+- Una partida empieza al responder y termina al llegar a los resultados. Se conservan también las partidas a medias. En Parejas se registra cada par de cartas levantado y en Duelo las respuestas de ambos jugadores. Estos dos juegos aparecen en el historial y el recuento de partidas, pero se excluyen del reto y las métricas de práctica individual.
+- La precisión divide aciertos entre respuestas, incluidos los reintentos. Para estudiar la evolución se compara además el primer intento en cada operación que se repita en ambos periodos. La dificultad y el tipo de juego pueden influir en los resultados.
+- Por ejemplo, 3 × 7 y 7 × 3 representan la misma operación entre las 55 distintas, y aportan cobertura a las tablas del 3 y del 7. Las respuestas se cuentan una sola vez en el total general.
+- En el historial se puede desplegar cada partida, consultar errores y acceder a las partidas más antiguas con **Ver todo el historial**.
+
+El historial detallado comienza al instalar esta versión y se mantienen las estrellas, los récords y los acumulados anteriores. Se guarda un único perfil en el almacenamiento local del navegador. Cambiar el nombre no separa perfiles. Borrar los datos del sitio o restablecer el progreso elimina el historial. No hay sincronización entre dispositivos ni control de acceso al panel.
 
 ## Poner la app en marcha
 

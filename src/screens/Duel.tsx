@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useReducer, useState, type Dispatch } from 'react'
+import { RoundContext } from '../hooks/round'
+import { useContext, useEffect, useMemo, useReducer, useState, type Dispatch } from 'react'
 import { Mascot } from '../components/Mascot'
 import { BigButton } from '../components/BigButton'
 import { AnswerChoices } from '../components/AnswerChoices'
@@ -133,7 +134,10 @@ function DuelHalf({ player, state, dispatch, soundOn, className }: DuelHalfProps
   const showLockOverlay = state.locked[player] && state.status === 'playing'
   const disabled = state.status !== 'playing' || state.locked[player]
 
+  const { move } = useContext(RoundContext)
   const handleSelect = (value: number) => {
+    if (disabled) return
+    move(value === state.question.a * state.question.b)
     if (value !== state.question.a * state.question.b) {
       playIfEnabled(soundOn, playWrong)
     }

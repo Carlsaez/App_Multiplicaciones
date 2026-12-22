@@ -10,7 +10,7 @@ import type { ProgressState } from '../lib/storage'
 interface TimeAttackProps {
   progress: ProgressState
   soundOn: boolean
-  onRecordAnswer: (a: number, b: number, correct: boolean) => void
+  onRecordAnswer: (a: number, b: number, correct: boolean, response?: string) => void
   onFinish: (score: number) => void
   onExit: () => void
 }
@@ -41,25 +41,34 @@ export function TimeAttack({ progress, soundOn, onRecordAnswer, onFinish, onExit
   }, [status, score, onFinish, soundOn])
 
   const submitValue = (raw: string) => {
-    if (raw.length === 0 || status !== 'playing') return
+    if (feedback || raw.length === 0 || status !== 'playing') return
     const value = Number(raw)
     const correct = value === question.a * question.b
-    onRecordAnswer(question.a, question.b, correct)
+    onRecordAnswer(question.a, question.b, correct, String(value))
     playIfEnabled(soundOn, correct ? playCorrect : playWrong)
     setFeedback(correct ? 'correct' : 'wrong')
     if (correct) setScore((s) => s + 1)
     setInput('')
-    setTimeout(() => {
-      setFeedback(null)
-      setQuestion(generateRandomQuestion(tables))
-    }, 400)
   }
 
+  useEffect(() => {
+    if (!feedback || status !== 'playing') return
+    const id = setTimeout(
+      () => {
+        setFeedback(null)
+        setQuestion(generateRandomQuestion(tables))
+      },
+      feedback === 'correct' ? 400 : 1000,
+    )
+    return () => clearTimeout(id)
+  }, [feedback, status, tables])
+
   const handleKeypadChange = (next: string) => {
+    if (feedback) return
     setInput(next)
     const expectedLength = String(question.a * question.b).length
     if (next.length >= expectedLength) {
-      setTimeout(() => submitValue(next), 150)
+      submitValue(next)
     }
   }
 
@@ -100,6 +109,7 @@ export function TimeAttack({ progress, soundOn, onRecordAnswer, onFinish, onExit
         <span>{question.display[0]}</span>
         <span className="question-display__times">×</span>
         <span>{question.display[1]}</span>
+        {feedback === 'wrong' && <span>= {question.a * question.b}</span>}
       </div>
       <Keypad value={input} onChange={handleKeypadChange} onSubmit={() => submitValue(input)} maxLength={3} />
     </div>

@@ -1,0 +1,34 @@
+<svg viewBox="0 0 1120 270" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <radialGradient id="glow"><stop stop-color="#e3c2ff" stop-opacity=".85"/><stop offset="1" stop-color="#b68aff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="#c5afff"/><stop offset="1" stop-color="#8062e8"/></linearGradient>
+ <linearGradient id="front" x2=".2" y2=".9"><stop stop-color="#a88fff"/><stop offset="1" stop-color="#6650e2"/></linearGradient>
+ <linearGradient id="planet" x2=".5" y2="1"><stop stop-color="#fff0b0"/><stop offset=".47" stop-color="#ffb167"/><stop offset=".5" stop-color="#ff9271"/><stop offset="1" stop-color="#ed537d"/></linearGradient>
+ <linearGradient id="trail"><stop stop-color="#ffd597" stop-opacity="0"/><stop offset=".56" stop-color="#ffdca7"/><stop offset="1" stop-color="white"/></linearGradient>
+ <path id="shine" d="M0 -15Q2 -2 12 0Q2 2 0 15Q-2 2 -12 0Q-2 -2 0 -15"/>
+ <g id="dots"><circle r="2"/><circle cx="45" cy="24" r="1.5"/><circle cx="106" cy="-12" r="3"/><circle cx="128" cy="46" r="1.5"/><circle cx="29" cy="100" r="2.5"/><circle cx="81" cy="90" r="1.5"/></g>
+</defs>
+<ellipse fill="url(#glow)" cx="808" cy="152" rx="288" ry="214"/>
+<g fill="#fff" opacity=".66">
+<use href="#dots" x="545" y="32"/><use href="#dots" x="422" y="108"/><use href="#dots" x="790" y="43"/><use href="#dots" x="951" y="33"/><use href="#dots" x="866" y="126"/><use href="#dots" x="579" y="144"/><use href="#dots" x="242" y="39" opacity=".5"/>
+</g>
+<path d="M395 270Q414 250 450 254Q495 198 551 231Q568 183 645 211Q665 159 734 202L900 242Q910 184 957 205Q966 153 1010 165Q1026 127 1075 144Q1082 101 1120 109V270" fill="url(#cloud)" opacity=".68"/>
+<path d="M460 270Q501 229 559 255Q580 215 626 238Q655 178 730 219L857 243Q874 213 914 226Q961 161 1008 202Q1027 160 1084 175Q1106 151 1120 151V270" fill="url(#cloud)" stroke="#ccbaff" stroke-width="2"/>
+<path d="M565 270Q574 247 622 254Q654 217 684 240Q726 209 767 248Q815 229 853 258Q878 230 938 251Q953 209 1012 226Q1057 171 1120 218V270" fill="url(#front)"/>
+<path d="M1120 222Q1097 223 1079 246Q1039 230 1009 270H1120Z" fill="#bfacff"/>
+<g transform="translate(1010 82) rotate(-23)">
+<ellipse rx="64" ry="12" fill="none" stroke="#ffc669" stroke-width="7"/>
+<circle r="39" fill="url(#planet)"/>
+<path d="M-31 -23Q-6 -13 34 -19M-16 -34Q0 -29 22 -30" fill="none" stroke="#ffd99d" stroke-width="5"/>
+<path d="M-64 0C-64 17 64 17 64 0" fill="none" stroke="#ffe494" stroke-width="8" stroke-linecap="round"/>
+</g>
+<g fill="#fff">
+<use href="#shine" transform="translate(939 114) scale(.85)"/><use href="#shine" transform="translate(702 49) scale(.7)"/><use href="#shine" transform="translate(525 82) scale(.65)"/><use href="#shine" transform="translate(1077 39) scale(.6)"/><use href="#shine" transform="translate(610 201) scale(.5)"/><use href="#shine" transform="translate(889 31) scale(.52)"/>
+</g>
+<path d="M405 218Q519 266 629 147Q661 109 689 134Q706 154 672 172Q615 207 612 151" stroke="url(#trail)" fill="none" stroke-width="4" stroke-linecap="round"/>
+<path d="M411 229Q497 270 615 169" stroke="url(#trail)" fill="none" stroke-width="2"/>
+<g fill="#ffdf5b"><use href="#shine" transform="translate(610 136) scale(1.45)"/><use href="#shine" x="931" y="192"/><use href="#shine" x="563" y="46"/><use href="#shine" transform="translate(554 196) scale(.6)"/><use href="#shine" transform="translate(1043 148) scale(.65)"/></g>
+<g stroke="#cdb7ff" stroke-width="7" stroke-linecap="round" fill="none">
+<path d="M642 66l20 9m-15 5l9-21M927 53l17 10m-13 3l9-17M987 152l16 -6m-11 -5l6 15M512 166l13-8m-11 -3l8 13"/>
+</g>
+</svg>

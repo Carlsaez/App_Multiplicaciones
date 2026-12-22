@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 126" stroke-linecap="round" stroke-linejoin="round" font-family="Arial, sans-serif" font-weight="1000" text-anchor="middle">
+<defs><linearGradient id="pink" x2=".28" y2="1"><stop stop-color="#ff9baf"/><stop offset=".54" stop-color="#ff4065"/><stop offset="1" stop-color="#cf1b55"/></linearGradient>
+<linearGradient id="gold" x2=".28" y2="1"><stop stop-color="#fff593"/><stop offset=".54" stop-color="#ffbe1d"/><stop offset="1" stop-color="#fd8118"/></linearGradient>
+<linearGradient id="green" x2=".28" y2="1"><stop stop-color="#83f8af"/><stop offset=".54" stop-color="#20d494"/><stop offset="1" stop-color="#079777"/></linearGradient>
+<path id="star" d="M0 -19L6 -7L20 -5L10 5L12 19L0 12L-13 18L-10 4L-20 -6L-6 -7Z" fill="url(#gold)" stroke="#fffaac" stroke-width="2.5"/></defs>
+<ellipse cx="90" cy="114" rx="50" ry="5" fill="#573893" opacity=".14"/>
+<g transform="rotate(-12 90 60)"><circle cx="57" cy="55" r="39" fill="url(#green)" stroke="white" stroke-width="4"/><circle cx="123" cy="73" r="38" fill="url(#pink)" stroke="white" stroke-width="4"/><path d="M36 53L51 69L76 43M110 60L136 86M136 60L110 86" stroke="#fff" stroke-width="10" fill="none"/></g>
+</svg>

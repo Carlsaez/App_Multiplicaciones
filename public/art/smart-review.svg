@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 126" stroke-linecap="round" stroke-linejoin="round" font-family="Arial, sans-serif" font-weight="1000" text-anchor="middle">
+<defs><linearGradient id="blue" x2=".28" y2="1"><stop stop-color="#72e9ff"/><stop offset=".54" stop-color="#289dff"/><stop offset="1" stop-color="#3650e4"/></linearGradient>
+<linearGradient id="gold" x2=".28" y2="1"><stop stop-color="#fff593"/><stop offset=".54" stop-color="#ffbe1d"/><stop offset="1" stop-color="#fd8118"/></linearGradient>
+<linearGradient id="red" x2=".28" y2="1"><stop stop-color="#ff9166"/><stop offset=".54" stop-color="#ff4936"/><stop offset="1" stop-color="#c82940"/></linearGradient>
+<path id="star" d="M0 -19L6 -7L20 -5L10 5L12 19L0 12L-13 18L-10 4L-20 -6L-6 -7Z" fill="url(#gold)" stroke="#fffaac" stroke-width="2.5"/></defs>
+<ellipse cx="90" cy="114" rx="50" ry="5" fill="#573893" opacity=".14"/>
+<circle cx="81" cy="64" r="51" fill="url(#red)"/><circle cx="81" cy="64" r="40" fill="white"/><circle cx="81" cy="64" r="30" fill="url(#red)"/><circle cx="81" cy="64" r="20" fill="white"/><circle cx="81" cy="64" r="10" fill="#ff3864"/>
+<path d="M81 64L146 14" stroke="#382d87" stroke-width="7"/><path d="M130 27V12L149 2V16H164L146 29Z" fill="url(#blue)" stroke="#4570eb" stroke-width="3"/>
+</svg>

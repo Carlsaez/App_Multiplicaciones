@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from 'react'
+import { RoundContext } from '../hooks/round'
+import { useContext, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from 'react'
 import { Mascot, type MascotMood } from '../components/Mascot'
 import { BigButton } from '../components/BigButton'
 import { AnswerChoices } from '../components/AnswerChoices'
@@ -11,13 +12,14 @@ import type { ProgressState, RaceDifficulty } from '../lib/storage'
 interface RaceProps {
   progress: ProgressState
   soundOn: boolean
-  onRecordAnswer: (a: number, b: number, correct: boolean) => void
+  onRecordAnswer: (a: number, b: number, correct: boolean, response?: string) => void
   onWin: (difficulty: RaceDifficulty) => void
   onExit: () => void
 }
 
 export function Race({ progress, soundOn, onRecordAnswer, onWin, onExit }: RaceProps) {
   const tables = useMemo(() => eligibleTables(progress.tableStars), [progress.tableStars])
+  const { abandon } = useContext(RoundContext)
   const [difficulty, setDifficulty] = useState<RaceDifficulty | null>(null)
 
   if (!difficulty) {
@@ -52,7 +54,7 @@ export function Race({ progress, soundOn, onRecordAnswer, onWin, onExit }: RaceP
       onRecordAnswer={onRecordAnswer}
       onWin={onWin}
       onExit={onExit}
-      onChangeDifficulty={() => setDifficulty(null)}
+      onChangeDifficulty={() => { abandon(); setDifficulty(null) }}
     />
   )
 }
@@ -61,7 +63,7 @@ interface RaceGameProps {
   difficulty: RaceDifficulty
   tables: number[]
   soundOn: boolean
-  onRecordAnswer: (a: number, b: number, correct: boolean) => void
+  onRecordAnswer: (a: number, b: number, correct: boolean, response?: string) => void
   onWin: (difficulty: RaceDifficulty) => void
   onExit: () => void
   onChangeDifficulty: () => void
@@ -92,7 +94,7 @@ function RaceGame({ difficulty, tables, soundOn, onRecordAnswer, onWin, onExit, 
     if (state.answerId === 0) return
     const { question, selected, status, winner } = state
     const isCorrect = selected === question.a * question.b
-    onRecordAnswer(question.a, question.b, isCorrect)
+    onRecordAnswer(question.a, question.b, isCorrect, String(selected))
     setMascotMood(isCorrect ? 'excited' : 'sad')
 
     // Si esta misma respuesta ya ha ganado la carrera, el sonido de victoria
@@ -164,7 +166,7 @@ function RaceGame({ difficulty, tables, soundOn, onRecordAnswer, onWin, onExit, 
           <span className="race-lane__label">Numi</span>
           <div className="race-lane">
             <span className="race-runner" style={runnerStyle(state.numiPos)}>
-              😊
+              <img src="/art/numi.svg" width="38" alt="" />
             </span>
           </div>
           <span className="race-finish">🏁</span>

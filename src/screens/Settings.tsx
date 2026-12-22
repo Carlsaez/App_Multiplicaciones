@@ -16,7 +16,8 @@ export function Settings({ progress, onSetName, onSetSound, onReset, onBack }: S
 
   const commitName = () => {
     const trimmed = nameInput.trim()
-    if (trimmed) onSetName(trimmed)
+    onSetName(trimmed)
+    setNameInput(trimmed)
   }
 
   return (
@@ -28,7 +29,7 @@ export function Settings({ progress, onSetName, onSetSound, onReset, onBack }: S
 
       <div className="settings-section">
         <label className="settings-label" htmlFor="name-field">
-          Tu nombre
+          Tu nombre (opcional)
         </label>
         <input
           id="name-field"
@@ -37,6 +38,7 @@ export function Settings({ progress, onSetName, onSetSound, onReset, onBack }: S
           maxLength={20}
           onChange={(e) => setNameInput(e.target.value)}
           onBlur={commitName}
+          onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
         />
       </div>
 
@@ -56,7 +58,7 @@ export function Settings({ progress, onSetName, onSetSound, onReset, onBack }: S
       <div className="settings-section">
         {confirmingReset ? (
           <div className="settings-confirm">
-            <p>¿Borrar todo el progreso? No se puede deshacer.</p>
+            <p>¿Borrar el nombre, las estrellas, los récords y el historial de partidas? No se puede deshacer.</p>
             <div className="settings-confirm__actions">
               <BigButton variant="ghost" onClick={() => setConfirmingReset(false)}>
                 Cancelar
@@ -65,6 +67,7 @@ export function Settings({ progress, onSetName, onSetSound, onReset, onBack }: S
                 variant="accent"
                 onClick={() => {
                   onReset()
+                  setNameInput('')
                   setConfirmingReset(false)
                 }}
               >

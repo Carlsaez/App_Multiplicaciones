@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Mascot, type MascotMood } from '../components/Mascot'
 import { ProgressBar } from '../components/ProgressBar'
 import { AnswerChoices } from '../components/AnswerChoices'
@@ -9,37 +9,42 @@ import { getWeakestFacts } from '../lib/mastery'
 import { playCorrect, playIfEnabled, playWrong } from '../lib/sound'
 import type { ProgressState } from '../lib/storage'
 
+import { correctToday, dailyGoal } from '../lib/activity'
+
 interface SmartReviewProps {
+  daily?: boolean
   progress: ProgressState
   soundOn: boolean
-  onRecordAnswer: (a: number, b: number, correct: boolean) => void
+  onRecordAnswer: (a: number, b: number, correct: boolean, response?: string) => void
   onExit: () => void
 }
 
 type Phase = 'intro' | 'playing' | 'results'
 
-export function SmartReview({ progress, soundOn, onRecordAnswer, onExit }: SmartReviewProps) {
-  const [phase, setPhase] = useState<Phase>('intro')
-  const [questions, setQuestions] = useState<Question[]>([])
+export function SmartReview({ daily, progress, soundOn, onRecordAnswer, onExit }: SmartReviewProps) {
+  const today = daily ? correctToday(progress.history) : 0
+  const remaining = daily && today < dailyGoal ? dailyGoal - today : 10
+  const [phase, setPhase] = useState<Phase>(daily ? 'playing' : 'intro')
+  const [questions, setQuestions] = useState<Question[]>(() =>
+    daily ? generateSmartReviewQuestions(progress.facts, remaining) : [],
+  )
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<number | null>(null)
   const [correctCount, setCorrectCount] = useState(0)
   const [wrongCount, setWrongCount] = useState(0)
   const [mascotMood, setMascotMood] = useState<MascotMood>('thinking')
-  const reportedRef = useRef(false)
 
   // Las multiplicaciones que más cuestan se calculan solo al entrar, así no
   // cambian mientras se responde la sesión en curso.
   const weakest = useMemo(() => getWeakestFacts(progress.facts, 5), [progress.facts])
 
   const start = () => {
-    setQuestions(generateSmartReviewQuestions(progress.facts, 10))
+    setQuestions(generateSmartReviewQuestions(progress.facts, remaining))
     setIndex(0)
     setSelected(null)
     setCorrectCount(0)
     setWrongCount(0)
     setMascotMood('thinking')
-    reportedRef.current = false
     setPhase('playing')
   }
 
@@ -49,7 +54,7 @@ export function SmartReview({ progress, soundOn, onRecordAnswer, onExit }: Smart
     if (selected !== null || !current) return
     setSelected(value)
     const correct = value === current.a * current.b
-    onRecordAnswer(current.a, current.b, correct)
+    onRecordAnswer(current.a, current.b, correct, String(value))
     playIfEnabled(soundOn, correct ? playCorrect : playWrong)
     setMascotMood(correct ? 'excited' : 'sad')
     if (correct) setCorrectCount((c) => c + 1)
@@ -95,7 +100,10 @@ export function SmartReview({ progress, soundOn, onRecordAnswer, onExit }: Smart
   if (phase === 'results') {
     return (
       <Results
-        title="¡Repaso completado!"
+        title={daily ? (today >= dailyGoal ? '¡Reto conseguido!' : '¡Ronda completada!') : '¡Repaso completado!'}
+        celebrate={daily && today >= dailyGoal}
+        scoreLabel={daily ? `${correctCount} de ${questions.length} en esta ronda · ${today} aciertos hoy` : undefined}
+        playAgainLabel={daily && today < dailyGoal ? 'Continuar reto' : undefined}
         correctCount={correctCount}
         totalCount={correctCount + wrongCount}
         onPlayAgain={start}
@@ -111,6 +119,7 @@ export function SmartReview({ progress, soundOn, onRecordAnswer, onExit }: Smart
       <button className="icon-button back-button" onClick={onExit} aria-label="Salir">
         ←
       </button>
+      {daily && <h1 className="screen-title">Reto diario</h1>}
       <ProgressBar value={index / questions.length} label={`${index + 1} / ${questions.length}`} />
       <Mascot mood={mascotMood} />
       <div className="question-display">

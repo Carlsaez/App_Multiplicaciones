@@ -1,3 +1,4 @@
+import type { Session } from './activity'
 import type { FactsMap } from './mastery'
 
 export type StarCount = 0 | 1 | 2 | 3
@@ -6,6 +7,7 @@ export type RaceDifficulty = 'easy' | 'normal' | 'hard'
 
 export interface ProgressState {
   version: 1
+  history: Session[]
   childName: string | null
   soundOn: boolean
   tableStars: Record<number, StarCount>
@@ -25,6 +27,7 @@ const STORAGE_KEY = 'tablas-magicas:progress:v1'
 function defaultProgress(): ProgressState {
   return {
     version: 1,
+    history: [],
     childName: null,
     soundOn: true,
     tableStars: {},
@@ -51,19 +54,23 @@ export function loadProgress(): ProgressState {
       return defaultProgress()
     }
 
-    return { ...defaultProgress(), ...parsed }
+    const history = Array.isArray(parsed.history)
+      ? parsed.history.filter(s => s && Array.isArray(s.attempts) && s.attempts.length > 0)
+      : []
+    return { ...defaultProgress(), ...parsed, history }
   } catch {
     // localStorage bloqueado (modo privado) o JSON corrupto: empezamos de cero.
     return defaultProgress()
   }
 }
 
-export function saveProgress(state: ProgressState): void {
+export function saveProgress(state: ProgressState): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    return true
   } catch {
-    // Sin almacenamiento disponible: la app sigue funcionando en memoria
-    // durante la sesión, simplemente no persiste al recargar.
+    // Sin almacenamiento disponible la sesión sigue en memoria.
+    return false
   }
 }
 

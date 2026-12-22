@@ -1,24 +1,58 @@
-import { useCallback, useState } from 'react'
-import { clearProgress, loadProgress, saveProgress, type ProgressState, type RaceDifficulty, type StarCount } from '../lib/storage'
+import { useCallback, useRef, useState } from 'react'
+import {
+  clearProgress,
+  loadProgress,
+  saveProgress,
+  type ProgressState,
+  type RaceDifficulty,
+  type StarCount,
+} from '../lib/storage'
 import { recordAnswer as recordAnswerInFacts } from '../lib/mastery'
 
-export function useProgress() {
+import { addAttempt, gameNames, individual, type Game } from '../lib/activity'
+
+export function useProgress(screen: { name: string; table?: number | 'mix' }) {
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress())
 
+  const current = useRef(progress)
+  const active = useRef(false)
+  const [unsaved, setUnsaved] = useState(false)
   const update = useCallback((updater: (prev: ProgressState) => ProgressState) => {
-    setProgress((prev) => {
-      const next = updater(prev)
-      saveProgress(next)
-      return next
-    })
+    const next = updater(current.current)
+    current.current = next
+    setUnsaved(!saveProgress(next))
+    setProgress(next)
   }, [])
 
   const recordAnswer = useCallback(
-    (a: number, b: number, correct: boolean) => {
-      update((prev) => ({ ...prev, facts: recordAnswerInFacts(prev.facts, a, b, correct) }))
+    (a: number, b: number, correct: boolean, response?: string) => {
+      if (!Object.hasOwn(gameNames, screen.name)) return
+      const game = screen.name as Game
+      const at = Date.now()
+      const start = !active.current
+      active.current = true
+      update((prev) => ({
+        ...prev,
+        history: addAttempt(
+          prev.history,
+          { game, table: screen.table },
+          { at, a, b, correct, response: correct ? undefined : response },
+          start,
+        ),
+        facts: individual(game) ? recordAnswerInFacts(prev.facts, a, b, correct, at) : prev.facts,
+      }))
     },
-    [update],
+    [screen, update],
   )
+
+  const abandon = useCallback(() => {
+    active.current = false
+  }, [])
+  const finish = useCallback(() => {
+    if (!active.current) return
+    active.current = false
+    update((prev) => ({ ...prev, history: [{ ...prev.history[0], finished: true }, ...prev.history.slice(1)] }))
+  }, [update])
 
   const setTableStars = useCallback(
     (table: number, stars: StarCount) => {
@@ -85,7 +119,7 @@ export function useProgress() {
 
   const setChildName = useCallback(
     (name: string) => {
-      update((prev) => ({ ...prev, childName: name }))
+      update((prev) => ({ ...prev, childName: name || null }))
     },
     [update],
   )
@@ -98,11 +132,15 @@ export function useProgress() {
   )
 
   const resetProgress = useCallback(() => {
-    setProgress(clearProgress())
+    current.current = clearProgress()
+    setProgress(current.current)
+    setUnsaved(false)
   }, [])
 
   return {
     progress,
+    unsaved,
+    round: { finish, abandon, move: (correct: boolean) => recordAnswer(0, 0, correct) },
     recordAnswer,
     setTableStars,
     setTimeAttackBest,

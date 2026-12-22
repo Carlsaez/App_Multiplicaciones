@@ -11,7 +11,7 @@ import type { StarCount } from '../lib/storage'
 interface PracticeProps {
   table: number
   soundOn: boolean
-  onRecordAnswer: (a: number, b: number, correct: boolean) => void
+  onRecordAnswer: (a: number, b: number, correct: boolean, response?: string) => void
   onFinish: (stars: StarCount) => void
   onExit: () => void
 }
@@ -82,7 +82,7 @@ export function Practice({ table, soundOn, onRecordAnswer, onFinish, onExit }: P
   useEffect(() => {
     if (state.status !== 'answered' || !current) return
     const isCorrect = state.selected === current.a * current.b
-    onRecordAnswer(current.a, current.b, isCorrect)
+    onRecordAnswer(current.a, current.b, isCorrect, String(state.selected))
     playIfEnabled(soundOn, isCorrect ? playCorrect : playWrong)
     setMascotMood(isCorrect ? 'excited' : 'sad')
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 
 /**
  * Cuenta atrás en segundos. Se reinicia a `seconds` cada vez que `active`
@@ -7,26 +7,21 @@ import { useEffect, useRef, useState } from 'react'
  */
 export function useTimer(seconds: number, onExpire: () => void, active: boolean): number {
   const [remaining, setRemaining] = useState(seconds)
-  const onExpireRef = useRef(onExpire)
-  onExpireRef.current = onExpire
+  const expire = useEffectEvent(onExpire)
 
   useEffect(() => {
     if (!active) return
-    setRemaining(seconds)
-    // Solo queremos reiniciar cuando el modo pasa a estar activo (o cambia
-    // la duración configurada), no en cada tick del propio cronómetro.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const deadline = Date.now() + seconds * 1000
+    const id = setInterval(() => {
+      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      setRemaining(left || seconds)
+      if (left === 0) {
+        clearInterval(id)
+        expire()
+      }
+    }, 250)
+    return () => clearInterval(id)
   }, [active, seconds])
-
-  useEffect(() => {
-    if (!active) return
-    if (remaining <= 0) {
-      onExpireRef.current()
-      return
-    }
-    const id = setTimeout(() => setRemaining((r) => r - 1), 1000)
-    return () => clearTimeout(id)
-  }, [active, remaining])
 
   return remaining
 }

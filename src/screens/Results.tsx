@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { RoundContext } from '../hooks/round'
+import { useContext, useEffect, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { Mascot } from '../components/Mascot'
 import { StarRating } from '../components/StarRating'
@@ -27,18 +28,23 @@ export function Results({
   correctCount,
   totalCount,
   scoreLabel,
-  isNewRecord,
+  isNewRecord: record,
   celebrate: forceCelebrate,
   onPlayAgain,
   onExit,
   playAgainLabel = 'Jugar otra vez',
   exitLabel = 'Volver al inicio',
 }: ResultsProps) {
+  // Al guardar el récord cambian las props de la partida ya terminada.
+  const [isNewRecord] = useState(record)
+  const { finish } = useContext(RoundContext)
+  useEffect(finish, [finish])
   const celebrate = stars === 3 || Boolean(isNewRecord) || Boolean(forceCelebrate)
 
   useEffect(() => {
     if (!celebrate) return
     void confetti({
+      disableForReducedMotion: true,
       particleCount: 120,
       spread: 80,
       origin: { y: 0.6 },

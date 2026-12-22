@@ -1,123 +1,156 @@
 import { useState } from 'react'
-import { Mascot } from '../components/Mascot'
-import { BigButton } from '../components/BigButton'
-import { ProgressBar } from '../components/ProgressBar'
+import {
+  ArrowRight,
+  Play,
+  Star,
+  Settings,
+  Gamepad2,
+  ChartNoAxesColumn,
+  Trophy,
+  Zap,
+  UsersRound,
+  Shapes,
+  BookOpen,
+  Flame,
+} from 'lucide-react'
 import type { ProgressState } from '../lib/storage'
+import { gameNames, correctToday, dailyGoal, type Game } from '../lib/activity'
 import type { Screen } from '../App'
 
-interface HomeProps {
+interface Props {
   progress: ProgressState
   onNavigate: (screen: Screen) => void
-  onSetName: (name: string) => void
 }
 
-const MAX_TABLE_STARS = 30
-
-export function Home({ progress, onNavigate, onSetName }: HomeProps) {
-  const [nameInput, setNameInput] = useState('')
-
-  if (!progress.childName) {
-    const submitName = () => {
-      const trimmed = nameInput.trim()
-      if (trimmed) onSetName(trimmed)
-    }
-
-    return (
-      <div className="screen home-screen home-screen--onboarding">
-        <Mascot mood="excited" message="¡Hola! Soy Numi, tu ayudante de multiplicaciones." />
-        <h1 className="screen-title">¿Cómo te llamas?</h1>
-        <form
-          className="name-form"
-          onSubmit={(e) => {
-            e.preventDefault()
-            submitName()
-          }}
-        >
-          <input
-            className="name-input"
-            value={nameInput}
-            onChange={(e) => setNameInput(e.target.value)}
-            placeholder="Tu nombre"
-            maxLength={20}
-            autoFocus
-          />
-          <BigButton onClick={submitName}>¡Empezar a jugar!</BigButton>
-        </form>
-      </div>
-    )
-  }
-
-  const totalStars = Object.values(progress.tableStars).reduce<number>((sum, s) => sum + s, 0)
-  const raceWinsTotal = Object.values(progress.raceWins).reduce<number>((sum, w) => sum + w, 0)
-
+export function Header({ progress, page, onNavigate }: Props & { page: Screen['name'] }) {
+  const stars = Object.values(progress.tableStars).reduce<number>((sum, s) => sum + s, 0)
   return (
-    <div className="screen home-screen">
-      <button className="icon-button settings-button" onClick={() => onNavigate({ name: 'settings' })} aria-label="Ajustes">
-        ⚙️
-      </button>
-
-      <Mascot mood="happy" message={`¡Hola, ${progress.childName}!`} />
-
-      <div className="home-stats">
-        <ProgressBar value={totalStars / MAX_TABLE_STARS} label={`${totalStars} de ${MAX_TABLE_STARS} estrellas de las tablas`} />
-        {progress.timeAttackBest > 0 && <p className="home-record">🏆 Récord contrarreloj: {progress.timeAttackBest} aciertos</p>}
-        {progress.trueFalseBest > 0 && <p className="home-record">🏆 Récord verdad o mentira: {progress.trueFalseBest} aciertos</p>}
-        {raceWinsTotal > 0 && <p className="home-record">🏁 Carreras ganadas a Numi: {raceWinsTotal}</p>}
+    <header className="topbar">
+      <div className="wide">
+        <button className="brand" onClick={() => onNavigate({ name: 'home' })}>
+          <img src="/art/numi.svg" alt="" />
+          <span>
+            Tablas <b>Mágicas</b>
+          </span>
+        </button>
+        <nav aria-label="Principal">
+          {(
+            [
+              ['home', Gamepad2, 'Jugar'],
+              ['progress', Trophy, 'Mi progreso'],
+              ['family', ChartNoAxesColumn, 'Familia'],
+            ] as const
+          ).map(([name, Icon, text]) => (
+            <button key={name} onClick={() => onNavigate({ name })} aria-current={page === name ? 'page' : undefined}>
+              <Icon />
+              {text}
+            </button>
+          ))}
+        </nav>
+        <div className="quick">
+          <button
+            className="star-count"
+            aria-label={`${stars} estrellas. Mi progreso`}
+            onClick={() => onNavigate({ name: 'progress' })}
+          >
+            <Star fill="#ffcd27" stroke="#f59c08" />
+            {stars}
+          </button>
+          <button className="gear" onClick={() => onNavigate({ name: 'settings' })} aria-label="Ajustes">
+            <Settings />
+          </button>
+        </div>
       </div>
+    </header>
+  )
+}
 
-      <section className="mode-section">
-        <h2 className="mode-section__title">Aprende</h2>
-        <div className="mode-grid">
-          <button className="mode-card mode-card--practice" onClick={() => onNavigate({ name: 'practice-picker' })}>
-            <span className="mode-card__icon">📚</span>
-            <span className="mode-card__title">Practicar tablas</span>
-          </button>
-          <button className="mode-card mode-card--hidden" onClick={() => onNavigate({ name: 'hidden-picker' })}>
-            <span className="mode-card__icon">🔍</span>
-            <span className="mode-card__title">Número escondido</span>
-          </button>
-          <button className="mode-card mode-card--review" onClick={() => onNavigate({ name: 'smart-review' })}>
-            <span className="mode-card__icon">🎯</span>
-            <span className="mode-card__title">Repaso inteligente</span>
-          </button>
-          <button className="mode-card mode-card--tf" onClick={() => onNavigate({ name: 'true-false' })}>
-            <span className="mode-card__icon">✅</span>
-            <span className="mode-card__title">¿Verdad o mentira?</span>
-          </button>
+const filters = [
+  ['Todos', Shapes],
+  ['Aprender', BookOpen],
+  ['Retos', Zap],
+  ['En pareja', UsersRound],
+] as const
+const games: [Game, Screen, number, string, string, string][] = [
+  ['practice', { name: 'practice-picker' }, 1, 'Elige una tabla del 1 al 10', '#c4b4ff', '#7651ed'],
+  ['balloons', { name: 'challenge-picker', kind: 'balloons' }, 2, 'Pincha el globo correcto', '#a2e3ff', '#1685d8'],
+  ['memory', { name: 'memory-picker' }, 1, 'Une operación y resultado', '#ffcedf', '#e9508b'],
+  ['time-attack', { name: 'time-attack' }, 2, '¡Tienes 60 segundos!', '#ffe090', '#eb8808'],
+  ['hidden', { name: 'hidden-picker' }, 1, 'Descubre el factor que falta', '#9cebd9', '#099e91'],
+  ['race', { name: 'race' }, 2, 'Llega primero a la meta', '#ffb8a4', '#ed604e'],
+  ['treasure', { name: 'challenge-picker', kind: 'treasure' }, 2, 'Elige la llave correcta', '#c4bcff', '#8053d8'],
+  ['bingo', { name: 'bingo-picker' }, 2, 'Completa tu cartón', '#a8ddff', '#248ace'],
+  ['smart-review', { name: 'smart-review' }, 1, 'Refuerza lo que te cuesta', '#ffcedf', '#d84f89'],
+  ['sequence', { name: 'challenge-picker', kind: 'sequence' }, 1, 'Completa la serie', '#ffe29b', '#e0840b'],
+  ['true-false', { name: 'true-false' }, 2, 'Decide si es correcto', '#abedca', '#099c68'],
+  ['duel', { name: 'duel' }, 3, 'Dos en la misma pantalla', '#bfcaff', '#595fe2'],
+]
+
+export function Home({ progress, onNavigate }: Props) {
+  const [filter, setFilter] = useState(0)
+  const correct = correctToday(progress.history)
+  const done = correct >= dailyGoal
+  return (
+    <main className="wide lobby">
+      <section className="hero">
+        <div className="constellation" />
+        <img className="hero-numi" src="/art/numi.svg" alt="Numi" />
+        <div className="hero-content">
+          <div className="daily">
+            <Flame fill="#ffca31" stroke="#ffca31" size={20} /> Reto diario
+          </div>
+          <h1>{done ? '¡Reto conseguido!' : progress.childName ? `¡Hola, ${progress.childName}!` : '¡Vamos a jugar!'}</h1>
+          <p>
+            {done
+              ? `¡Ya llevas ${correct} aciertos hoy! Sigue practicando.`
+              : `Acierta ${dailyGoal} multiplicaciones para completar el reto.`}
+          </p>
+          <div className="daily-actions">
+            <button onClick={() => onNavigate({ name: 'daily' })}>
+              <Play size={20} fill="currentColor" />
+              {done ? 'Seguir jugando' : correct ? 'Continuar reto' : 'Empezar reto'}
+            </button>
+            <div className="goal">
+              <span>
+                <i style={{ width: Math.min((correct / dailyGoal) * 100, 100) + '%' }} />
+              </span>
+              {Math.min(correct, dailyGoal)} / {dailyGoal}
+            </div>
+          </div>
         </div>
       </section>
-
-      <section className="mode-section">
-        <h2 className="mode-section__title">Juega</h2>
-        <div className="mode-grid">
-          <button className="mode-card mode-card--time" onClick={() => onNavigate({ name: 'time-attack' })}>
-            <span className="mode-card__icon">⏱️</span>
-            <span className="mode-card__title">Contrarreloj</span>
-          </button>
-          <button className="mode-card mode-card--memory" onClick={() => onNavigate({ name: 'memory-picker' })}>
-            <span className="mode-card__icon">🃏</span>
-            <span className="mode-card__title">Parejas</span>
-          </button>
-          <button className="mode-card mode-card--bingo" onClick={() => onNavigate({ name: 'bingo-picker' })}>
-            <span className="mode-card__icon">🎱</span>
-            <span className="mode-card__title">Bingo</span>
-          </button>
-          <button className="mode-card mode-card--race" onClick={() => onNavigate({ name: 'race' })}>
-            <span className="mode-card__icon">🏁</span>
-            <span className="mode-card__title">Carrera contra Numi</span>
-          </button>
+      <div className="game-tools">
+        <h2>Elige un juego</h2>
+        <div className="filters">
+          {filters.map(([label, Icon], i) => (
+            <button key={label} aria-pressed={i === filter} onClick={() => setFilter(i)}>
+              <Icon size={18} />
+              {label}
+            </button>
+          ))}
         </div>
+      </div>
+      <section className="catalog" aria-label="Juegos">
+        {games
+          .filter(([, , group]) => !filter || group === filter)
+          .map(([id, screen, , subtitle, bg, color]) => (
+            <button className="game" key={id} onClick={() => onNavigate(screen)}>
+              <div className="scene" style={{ backgroundColor: bg }}>
+                <img src={`/art/${id}.svg`} alt="" />
+                {['balloons', 'treasure', 'sequence'].includes(id) && <span className="new">Nuevo</span>}
+              </div>
+              <div className="game-copy">
+                <div>
+                  <h3>{gameNames[id]}</h3>
+                  <span>{subtitle}</span>
+                </div>
+                <i style={{ color }}>
+                  <ArrowRight size={17} strokeWidth={3} />
+                </i>
+              </div>
+            </button>
+          ))}
       </section>
-
-      <section className="mode-section">
-        <h2 className="mode-section__title">Con un amigo</h2>
-        <div className="mode-grid">
-          <button className="mode-card mode-card--duel mode-card--wide" onClick={() => onNavigate({ name: 'duel' })}>
-            <span className="mode-card__icon">⚔️</span>
-            <span className="mode-card__title">Duelo a dos</span>
-          </button>
-        </div>
-      </section>
-    </div>
+    </main>
   )
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { RoundContext } from '../hooks/round'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Results } from './Results'
 import { generateMemoryPairs, shuffle } from '../lib/questions'
 import { playCorrect, playIfEnabled, playWrong } from '../lib/sound'
@@ -78,6 +79,7 @@ export function Memory({ table, soundOn, bestMoves, onFinish, onExit }: MemoryPr
     }
   }, [isComplete, moves, boardKey, onFinish])
 
+  const { move } = useContext(RoundContext)
   const flipCard = (card: Card) => {
     if (busy || isComplete) return
     if (flipped.includes(card.id) || solved.has(card.pairId)) return
@@ -96,6 +98,7 @@ export function Memory({ table, soundOn, bestMoves, onFinish, onExit }: MemoryPr
     setMoves((m) => m + 1)
 
     const isMatch = firstCard.pairId === card.pairId
+    move(isMatch)
     if (isMatch) {
       playIfEnabled(soundOn, playCorrect)
       setTimeout(() => {
