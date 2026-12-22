@@ -52,9 +52,9 @@ pnpm lint        # revisa el estilo del código
 
 ## Instalarla en el iPad o el móvil de tu hija
 
-Esta app hay que publicarla en algún sitio accesible desde el iPad (por ejemplo con [Vercel](https://vercel.com) o [Netlify](https://netlify.com), ambos gratuitos: se conecta el repositorio y despliegan automáticamente `pnpm build`). Una vez tengas la dirección web:
+Vercel despliega automáticamente la rama `main` del repositorio de GitHub. El proyecto `app-multiplicaciones` utiliza la configuración de Vite y publica el contenido de `dist/`.
 
-1. Abre esa dirección en **Safari** en el iPad o el iPhone (tiene que ser Safari, no Chrome, para que la instalación funcione).
+1. Abre [Tablas Mágicas](https://app-multiplicaciones.vercel.app) en **Safari** en el iPad o el iPhone.
 2. Toca el botón de **Compartir** (el cuadrado con la flecha hacia arriba).
 3. Elige **«Añadir a pantalla de inicio»**.
 
