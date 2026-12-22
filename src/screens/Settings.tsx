@@ -1,18 +1,19 @@
 import { useState } from 'react'
-import { BigButton } from '../components/BigButton'
+import type { Sync } from '../hooks/useSync'
+import { LockKeyhole } from 'lucide-react'
 import type { ProgressState } from '../lib/storage'
 
 interface SettingsProps {
   progress: ProgressState
   onSetName: (name: string) => void
   onSetSound: (on: boolean) => void
-  onReset: () => void
+  onFamily: () => void
+  sync: Sync
   onBack: () => void
 }
 
-export function Settings({ progress, onSetName, onSetSound, onReset, onBack }: SettingsProps) {
+export function Settings({ progress, onSetName, onSetSound, onFamily, sync, onBack }: SettingsProps) {
   const [nameInput, setNameInput] = useState(progress.childName ?? '')
-  const [confirmingReset, setConfirmingReset] = useState(false)
 
   const commitName = () => {
     const trimmed = nameInput.trim()
@@ -38,7 +39,9 @@ export function Settings({ progress, onSetName, onSetSound, onReset, onBack }: S
           maxLength={20}
           onChange={(e) => setNameInput(e.target.value)}
           onBlur={commitName}
-          onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur()
+          }}
         />
       </div>
 
@@ -56,30 +59,23 @@ export function Settings({ progress, onSetName, onSetSound, onReset, onBack }: S
       </div>
 
       <div className="settings-section">
-        {confirmingReset ? (
-          <div className="settings-confirm">
-            <p>¿Borrar el nombre, las estrellas, los récords y el historial de partidas? No se puede deshacer.</p>
-            <div className="settings-confirm__actions">
-              <BigButton variant="ghost" onClick={() => setConfirmingReset(false)}>
-                Cancelar
-              </BigButton>
-              <BigButton
-                variant="accent"
-                onClick={() => {
-                  onReset()
-                  setNameInput('')
-                  setConfirmingReset(false)
-                }}
-              >
-                Borrar progreso
-              </BigButton>
-            </div>
-          </div>
-        ) : (
-          <BigButton variant="ghost" onClick={() => setConfirmingReset(true)}>
-            Borrar progreso
-          </BigButton>
-        )}
+        <div className="settings-help">
+          <strong>Sincronización familiar</strong>
+          <p>
+            {sync.linked
+              ? sync.failed
+                ? 'Pendiente de conexión'
+                : sync.pending
+                  ? 'Enviando partidas…'
+                  : 'Envío automático activo'
+              : sync.revoked
+                ? 'Dispositivo desvinculado'
+                : 'Envío desactivado en este dispositivo'}
+          </p>
+          <button className="link" onClick={onFamily}>
+            <LockKeyhole size={17} /> Gestionar en Familia
+          </button>
+        </div>
       </div>
     </div>
   )

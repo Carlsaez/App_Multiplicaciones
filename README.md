@@ -30,7 +30,19 @@ En **Familia** se puede elegir hoy, los últimos 7 días o los últimos 30 días
 - Por ejemplo, 3 × 7 y 7 × 3 representan la misma operación entre las 55 distintas, y aportan cobertura a las tablas del 3 y del 7. Las respuestas se cuentan una sola vez en el total general.
 - En el historial se puede desplegar cada partida, consultar errores y acceder a las partidas más antiguas con **Ver todo el historial**.
 
-El historial detallado comienza al instalar esta versión y se mantienen las estrellas, los récords y los acumulados anteriores. Se guarda un único perfil en el almacenamiento local del navegador. Cambiar el nombre no separa perfiles. Borrar los datos del sitio o restablecer el progreso elimina el historial. No hay sincronización entre dispositivos ni control de acceso al panel.
+### Sincronizar el iPad con el móvil
+
+1. En el iPad, abre la aplicación de la forma habitual (desde el icono instalado o desde el mismo navegador donde se juega). Entra en **Familia** con el PIN y pulsa **Activar envío aquí**. Espera a que se confirme el envío. También se incluyen las partidas anteriores que tengan historial detallado.
+2. En el móvil, abre [Tablas Mágicas](https://app-multiplicaciones.vercel.app), pulsa **Familia** e introduce el mismo PIN. El panel consulta la nube cada 15 segundos mientras está abierto. El móvil puede solo consultar, sin enviar sus partidas.
+3. En **PIN y dispositivos** puedes cambiar el PIN, desvincular el navegador o borrar por separado los datos locales y la copia en la nube. El borrado en la nube desvincula todos los dispositivos. Volver a activar el envío importa de nuevo las partidas locales.
+
+Esta instalación tiene un único perfil familiar. El panel requiere conexión y se bloquea al salir, al pasar a segundo plano o a los 15 minutos. Cinco intentos erróneos en 15 minutos bloquean temporalmente el acceso. El PIN se comprueba en el servidor. El dispositivo de juego solo conserva una autorización de envío, sin permiso de lectura de la nube.
+
+Las partidas se guardan primero en el navegador. Si se juega sin conexión, vuelve a abrir la app con internet para enviar lo pendiente. La nube guarda el historial de partidas, las fechas, los intentos y las respuestas para calcular las métricas. El nombre, los ajustes, las estrellas, los récords y la vista infantil **Mi progreso** se mantienen en cada navegador. Borrar los datos del navegador elimina su vinculación y las partidas aún sin sincronizar.
+
+### Configuración del servidor
+
+La función `api/family.ts` usa un almacén **privado** de Vercel Blob vinculado a producción y un secreto `FAMILY_PIN_HASH` con el verificador inicial en formato `salt:hash` (16 bytes aleatorios en hexadecimal como salt y 32 bytes de salida de scrypt en hexadecimal). El cambio de PIN se persiste en el almacén, por lo que un nuevo despliegue no lo restablece. Nunca uses el prefijo `VITE_` para estos secretos. El servidor de desarrollo de Vite por sí solo sirve el juego local. Para probar el panel hace falta la función de Vercel con variables y almacenamiento privados de prueba.
 
 ## Poner la app en marcha
 

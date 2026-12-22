@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, CalendarCheck, CheckCircle2, Crosshair, Gamepad2, Star, Trophy } from 'lucide-react'
+import { sessionKey } from '../lib/sessions'
 import { gameNames, individual, report, summarize, type Session } from '../lib/activity'
 import type { ProgressState } from '../lib/storage'
 import type { Screen } from '../App'
@@ -34,10 +35,11 @@ function History({ recent, history }: { recent: Session[]; history: Session[] })
         </button>
       </div>
       {!sessions.length && <p>Las partidas aparecerán aquí al responder por primera vez.</p>}
-      {sessions.slice(0, limit).map(({ attempts, game, table, finished }, i) => {
+      {sessions.slice(0, limit).map((session) => {
+        const { attempts, game, table, finished } = session
         const { correct, total } = summarize(attempts)
         return (
-          <details key={all + '-' + i}>
+          <details key={all + '-' + sessionKey(session)}>
             <summary>
               <div>
                 <strong>
@@ -81,7 +83,7 @@ function History({ recent, history }: { recent: Session[]; history: Session[] })
   )
 }
 
-export function Dashboard({ progress, onNavigate }: Props) {
+export function Dashboard({ progress, onNavigate, synced }: Props & { synced: boolean }) {
   const [days, setDays] = useState(7)
   const data = report(progress.history, days)
   const { previous, accuracy, daily, total, correct, activeDays, weak } = data
@@ -95,8 +97,12 @@ export function Dashboard({ progress, onNavigate }: Props) {
         <div>
           <h1>Panel familiar</h1>
           <p>
-            {progress.childName ? `Actividad de ${progress.childName}` : 'Actividad en este dispositivo'} ·{' '}
-            {date.format(daily[0].date)}
+            {synced
+              ? 'Actividad sincronizada'
+              : progress.childName
+                ? `Actividad de ${progress.childName}`
+                : 'Actividad en este dispositivo'}{' '}
+            · {date.format(daily[0].date)}
             {days > 1 && ' – ' + date.format(daily[days - 1].date)}
           </p>
         </div>
@@ -156,8 +162,16 @@ export function Dashboard({ progress, onNavigate }: Props) {
               <span className="miss">{lost.length} de acierto a fallo</span>
               <span>{common - gained.length - lost.length} sin cambios</span>
             </div>
-            {gained.length > 0 && <p><strong>Ahora acierta</strong> · {gained.join(', ')}</p>}
-            {lost.length > 0 && <p><strong>Conviene repasar</strong> · {lost.join(', ')}</p>}
+            {gained.length > 0 && (
+              <p>
+                <strong>Ahora acierta</strong> · {gained.join(', ')}
+              </p>
+            )}
+            {lost.length > 0 && (
+              <p>
+                <strong>Conviene repasar</strong> · {lost.join(', ')}
+              </p>
+            )}
           </>
         ) : (
           <p>
@@ -250,9 +264,8 @@ export function Dashboard({ progress, onNavigate }: Props) {
       </section>
       <History recent={data.sessions} history={progress.history} key={days} />
       <p className="notes">
-        Solo se guarda la actividad de este navegador desde que se activó el historial. Cada respuesta cuenta, incluidos los
-        reintentos. Parejas y Duelo solo cuentan como partidas. La comparación de precisión puede variar según la dificultad, el
-        juego y el número de respuestas.
+        Cada respuesta cuenta, incluidos los reintentos. Parejas y Duelo solo cuentan como partidas. La comparación de precisión
+        puede variar según la dificultad, el juego y el número de respuestas.
       </p>
     </main>
   )

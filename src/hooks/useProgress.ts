@@ -35,7 +35,7 @@ export function useProgress(screen: { name: string; table?: number | 'mix' }) {
         ...prev,
         history: addAttempt(
           prev.history,
-          { game, table: screen.table },
+          { game, table: screen.table, id: start ? globalThis.crypto?.randomUUID?.() : undefined },
           { at, a, b, correct, response: correct ? undefined : response },
           start,
         ),

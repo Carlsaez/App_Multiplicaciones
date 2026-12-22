@@ -96,3 +96,63 @@
 .history .section-head h2 { margin: 0; }
 .history .section-head button { padding: 5px 0; }
 .details small { display: block; }
+
+.gate { width: min(440px,100%); margin: clamp(18px,7vh,80px) auto 0; text-align: center; }
+.gate form { display: grid; justify-items: center; gap: 18px; padding: 32px clamp(18px,4vw,36px); }
+.gate h1 { font-size: 2rem; }
+.gate p,.cloud-panel p,.cloud-footer { color: var(--color-text-soft); line-height: 1.45; }
+.gate > p { display: flex; align-items: start; gap: 10px; text-align: left; padding: 22px 10px; font-size: .91rem; }
+.gate > p svg,.cloud-panel svg { flex-shrink: 0; }
+.pin-icon { display: grid; place-items: center; width: 68px; height: 68px; background: #f0ebff; color: var(--color-primary); border-radius: 22px; }
+.pin-label { display: grid; gap: 8px; width: 100%; font-size: .96rem; font-weight: 850; }
+.pin-label input {
+  text-align: center;
+  font-size: 1.45rem;
+  letter-spacing: .3em;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  min-height: 52px;
+  border-radius: 14px;
+  border: 2px solid #e1dcf5;
+  color: var(--color-text);
+  background: #fafaff;
+}
+.pin-label input:focus { outline: 2px solid var(--color-primary); }
+.family-primary { background: var(--color-primary); color: white; border-radius: 14px; padding: 12px 18px; box-shadow: 0 3px #502aba; min-height: 46px; }
+.gate .family-primary { width: 100%; }
+.gate .link { padding: 5px 0; }
+.family-primary:disabled,.cloud-panel button:disabled { opacity: .6; }
+.cloud-panel { margin-top: 14px; display: grid; gap: 16px; }
+.cloud-panel h2,.cloud-panel button,.cloud-footer span { display: flex; align-items: center; gap: 8px; }
+.cloud-head,.cloud-info,.cloud-footer,.admin-options form,.danger-zone { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.cloud-head h2 { font-size: 1.45rem; }
+.cloud-head svg,.cloud-footer svg,.cloud-footer button { color: var(--color-primary); }
+.cloud-head button,.confirm-reset button { padding: 10px 14px; color: #5a37bf; background: #f1edff; border-radius: 12px; }
+.cloud-info { background: #f6f3ff; border-radius: 16px; padding: 18px; }
+.cloud-info > div { flex: 1 1 320px; }
+.cloud-info p { margin-top: 4px; font-size: .94rem; }
+.cloud-footer { font-size: .91rem; }
+.cloud-footer button { min-height: 36px; }
+.admin-options { border-top: 1px solid var(--color-border); padding-top: 14px; }
+.admin-options summary { font-weight: 850; cursor: pointer; }
+.admin-options p { margin-top: 14px; }
+.admin-options form { align-items: end; justify-content: start; margin: 14px 0; }
+.admin-options .pin-label { max-width: 220px; }
+.danger-zone { justify-content: start; gap: 22px; font-size: .9rem; margin-top: 18px; }
+.danger-zone button,.confirm-reset button:last-child { color: #ad3747; }
+.confirm-reset button { margin: 12px 10px 0 0; }
+@media (max-width: 600px) {
+  .cloud-head h2 { font-size: 1.12rem; }
+  .cloud-head button { font-size: .85rem; padding: 10px; }
+  .cloud-panel { margin-top: 3px; gap: 12px; }
+  .cloud-info { padding: 14px; }
+  .admin-options .pin-label { max-width: none; }
+  .cloud-info .family-primary { width: 100%; justify-content: center; }
+  .cloud-footer { gap: 5px; }
+}
+
+.admin-options .cloud-info { margin-top: 16px; }
+.cloud-panel + .dashboard { padding-top: 18px; }
+.gate [role="alert"],.cloud-panel [role="alert"] { color: #962e2e; border-radius: 12px; }
+.gate [role="status"] { color: #087352; }

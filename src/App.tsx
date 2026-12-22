@@ -15,7 +15,9 @@ import { Settings } from './screens/Settings'
 
 import { RoundContext } from './hooks/round'
 import { Challenge } from './screens/Challenge'
-import { Dashboard, Achievements } from './screens/Dashboard'
+import { Family } from './screens/Family'
+import { useSync } from './hooks/useSync'
+import { Achievements } from './screens/Dashboard'
 import { gameNames } from './lib/activity'
 import type { ChallengeKind } from './lib/challenges'
 
@@ -57,6 +59,8 @@ function App() {
     resetProgress,
   } = useProgress(screen)
 
+  const sync = useSync(progress.history)
+
   const navigate = (next: Screen) => {
     round.abandon()
     setScreen(next)
@@ -71,7 +75,7 @@ function App() {
       {unsaved && <p role="alert">No se ha podido guardar el progreso. Los últimos cambios se perderán al cerrar la página.</p>}
       <div className="app-shell">
         {screen.name === 'home' && <Home progress={progress} onNavigate={navigate} />}
-        {screen.name === 'family' && <Dashboard progress={progress} onNavigate={navigate} />}
+        {screen.name === 'family' && <Family progress={progress} sync={sync} onReset={resetProgress} onNavigate={navigate} />}
         {screen.name === 'progress' && <Achievements progress={progress} onNavigate={navigate} />}
         {screen.name === 'challenge-picker' && (
           <TablePicker
@@ -98,7 +102,8 @@ function App() {
             progress={progress}
             onSetName={setChildName}
             onSetSound={setSoundOn}
-            onReset={resetProgress}
+            onFamily={() => navigate({ name: 'family' })}
+            sync={sync}
             onBack={goHome}
           />
         )}

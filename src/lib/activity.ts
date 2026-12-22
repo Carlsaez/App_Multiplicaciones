@@ -1,4 +1,4 @@
-import { factKey } from './mastery'
+import { factKey } from './mastery.js'
 
 export const gameNames = {
   practice: 'Practicar tablas',
@@ -26,6 +26,7 @@ export interface Attempt {
 }
 
 export interface Session {
+  id?: string
   game: Game
   table?: number | 'mix'
   attempts: Attempt[]
@@ -37,7 +38,7 @@ export function individual(game: Game) {
 }
 
 // Una partida comienza con la primera respuesta. Abrir un juego no cuenta.
-export function addAttempt(history: Session[], mode: Pick<Session, 'game' | 'table'>, attempt: Attempt, start: boolean) {
+export function addAttempt(history: Session[], mode: Pick<Session, 'game' | 'table' | 'id'>, attempt: Attempt, start: boolean) {
   const last = history[0]
   if (start || !last || last.finished || last.game !== mode.game) {
     return [{ ...mode, attempts: [attempt], finished: false }, ...history]
