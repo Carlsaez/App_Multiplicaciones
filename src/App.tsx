@@ -1,3 +1,4 @@
+import { Exam } from './screens/Exam'
 import { useState } from 'react'
 import { useProgress } from './hooks/useProgress'
 import { Header, Home } from './screens/Home'
@@ -24,7 +25,7 @@ import { gameNames } from './lib/activity'
 import type { ChallengeKind } from './lib/challenges'
 
 export type Screen =
-  | { name: 'family' | 'progress' | 'daily' }
+  | { name: 'family' | 'progress' | 'daily' | 'exam' }
   | { name: 'challenge-picker'; kind: ChallengeKind | Exclude<AdventureKind, 'garden'> }
   | { name: ChallengeKind | AdventureKind; table: number | 'mix' }
   | { name: 'home' }
@@ -50,6 +51,7 @@ function App() {
     round,
     unsaved,
     recordAnswer,
+    saveExam,
     setTableStars,
     setTimeAttackBest,
     setMemoryBest,
@@ -77,6 +79,7 @@ function App() {
       {unsaved && <p role="alert">No se ha podido guardar el progreso. Los últimos cambios se perderán al cerrar la página.</p>}
       <div className="app-shell">
         {screen.name === 'home' && <Home progress={progress} onNavigate={navigate} />}
+        {screen.name === 'exam' && <Exam onExit={goHome} onFinish={saveExam} />}
         {screen.name === 'family' && <Family progress={progress} sync={sync} onReset={resetProgress} onNavigate={navigate} />}
         {screen.name === 'progress' && <Achievements progress={progress} onNavigate={navigate} />}
         {screen.name === 'challenge-picker' && (

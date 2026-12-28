@@ -9,7 +9,7 @@ import {
 } from '../lib/storage'
 import { recordAnswer as recordAnswerInFacts } from '../lib/mastery'
 
-import { addAttempt, gameNames, individual, type Game } from '../lib/activity'
+import { addAttempt, gameNames, individual, type Game, type Session } from '../lib/activity'
 
 export function useProgress(screen: { name: string; table?: number | 'mix' }) {
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress())
@@ -142,6 +142,7 @@ export function useProgress(screen: { name: string; table?: number | 'mix' }) {
     unsaved,
     round: { finish, abandon, move: (correct: boolean) => recordAnswer(0, 0, correct) },
     recordAnswer,
+    saveExam: (session: Session) => update(prev => ({ ...prev, history: [session, ...prev.history] })),
     setTableStars,
     setTimeAttackBest,
     setMemoryBest,

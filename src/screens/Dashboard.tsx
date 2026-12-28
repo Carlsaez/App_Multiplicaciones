@@ -1,3 +1,4 @@
+import { ExamScore } from './Exam'
 import { Collection } from '../components/Collection'
 import { TABLES, FACT_COUNT, totalStars } from '../lib/tables'
 import { useState } from 'react'
@@ -59,6 +60,7 @@ function History({ recent, history }: { recent: Session[]; history: Session[] })
               </span>
               <b className={finished ? 'complete' : ''}>{finished ? 'Terminada' : 'Sin terminar'}</b>
             </summary>
+            {game === 'exam' && <ExamScore session={session} />}
             <div className="details">
               {attempts.map((item, j) => (
                 <span className={item.correct ? 'complete' : 'miss'} key={j}>

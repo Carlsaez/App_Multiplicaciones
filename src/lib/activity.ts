@@ -2,6 +2,7 @@ import { TABLES, playable } from './tables.js'
 import { factKey } from './mastery.js'
 
 export const gameNames = {
+  exam: 'Examen',
   dragons: 'Dragones bebé',
   garden: 'Jardín encantado',
   pixels: 'Píxeles mágicos',
@@ -30,6 +31,7 @@ export interface Attempt {
 }
 
 export interface Session {
+  seconds?: number
   id?: string
   game: Game
   table?: number | 'mix'
@@ -61,7 +63,7 @@ export function correctToday(history: Session[], now = new Date()) {
   const end = midnight(now, 1)
   return history.reduce(
     (total, s) =>
-      !individual(s.game) ? total : total + s.attempts.filter((a) => a.at >= start && a.at < end && a.correct).length,
+      s.game === 'exam' || !individual(s.game) ? total : total + s.attempts.filter((a) => a.at >= start && a.at < end && a.correct).length,
     0,
   )
 }
@@ -113,6 +115,11 @@ export function report(history: Session[], days: number, now = new Date()) {
   const byFact = new Map<string, Attempt[]>()
 
   for (const session of history) {
+    if (session.game === 'exam') {
+      const completed = session.attempts.at(-1)?.at ?? 0
+      if (completed >= start && completed < end) sessions.push(session)
+      continue
+    }
     const solo = individual(session.game)
     const recent = session.attempts.filter((item) => {
       if (item.at < prior || item.at >= end) return false

@@ -42,6 +42,15 @@ function checkSession(session: Session, now: number): Session | null {
     if (response !== undefined && (typeof response !== 'string' || response.length > 40)) return null
     clean.push({ at, a, b, correct, response })
   }
+  if (game === 'exam') {
+    const { seconds } = session
+    if (!finished || typeof seconds !== 'number' || !Number.isSafeInteger(seconds) || seconds < 0) return null
+    if (clean.some(({ a, b, correct, response }) => a < 2 || b < 2 || !response || !/^[0-9]{1,3}$/.test(response) || correct !== (Number(response) === a * b))) return null
+    const tables = new Set(clean.map(item => item.a))
+    const pairs = new Set(clean.map(item => item.a * 100 + item.b))
+    if (pairs.size !== clean.length || pairs.size !== tables.size * 9) return null
+    return { id, game, table, attempts: clean, finished, seconds }
+  }
   return { id, game, table, attempts: clean, finished }
 }
 

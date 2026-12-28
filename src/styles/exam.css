@@ -1,0 +1,27 @@
+.exam-entry {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:6px; background:#eee8ff; color:#5032b1; border:2px solid #d6c6ff;
+  border-radius:20px; margin-top:18px; padding:16px 22px; width:100%; font-weight:800;
+}
+.exam-entry strong { font:600 1.45rem Fredoka, sans-serif }
+.exam-entry:hover { border-color:var(--color-primary) }
+.exam {
+  width:100%; max-width:500px; margin:3vh auto; padding:clamp(14px,4vw,32px);
+  text-align:center; background:white; border-radius:28px; box-shadow:0 10px 30px #422b9614;
+}
+.exam h1 { margin:12px auto; color:var(--color-primary-dark) }
+.exam p,.exam-score { margin:12px auto; font-size:1.12rem; font-weight:700 }
+.exam-score { padding:16px; background:#f3efff; border-radius:16px }
+.exam-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px auto }
+.exam-grid button {
+  min-height:52px; border-radius:14px; background:#eee8ff; color:#5032b1;
+  font-size:1.5rem; font-weight:900;
+}
+.exam-grid button[aria-pressed=true] { background:#6236d7; color:white }
+.exam input {
+  display:block; width:6ch; border:3px solid #9777f0; border-radius:16px; font-size:2rem;
+  padding:8px; margin:12px auto; text-align:center; color:inherit;
+}
+.exam progress { accent-color:var(--color-primary); width:80% }
+.exam .big-button { margin:10px auto; font-size:1.15rem }
+.exam .link { padding:10px; color:#5032b1; font-weight:800 }

@@ -123,6 +123,9 @@ export function Home({ progress, onNavigate }: Props) {
           </div>
         </div>
       </section>
+      <button className="exam-entry" onClick={() => onNavigate({ name: 'exam' })}>
+        <strong>📝 Exámenes</strong><span>¿Qué tablas te sabes? →</span>
+      </button>
       <div className="game-tools">
         <h2>Elige un juego</h2>
         <div className="filters">

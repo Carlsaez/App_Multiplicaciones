@@ -108,3 +108,16 @@ it('syncs the new adventures alongside previous sessions', () => {
   expect(result.body.history).toHaveLength(4)
   expect(result.body.history).toEqual(expect.arrayContaining(adventures))
 })
+
+it('syncs complete exams once and rejects incomplete or inconsistent marks', () => {
+  const { upload, state } = fixture()
+  const attempts = Array.from({ length: 9 }, (_, i) => ({
+    at: now, a: 2, b: i + 2, correct: true, response: String(2 * (i + 2)),
+  }))
+  const exam: Session = { game: 'exam', table: 2, attempts, finished: true, seconds: 30 }
+  expect(upload({ ...exam, attempts: attempts.slice(1) }).status).toBe(400)
+  expect(upload({ ...exam, attempts: attempts.map(a => ({ ...a, correct: false })) }).status).toBe(400)
+  expect(upload(exam).status).toBe(200)
+  expect(upload(exam).status).toBe(200)
+  expect(state.history).toEqual([exam])
+})
